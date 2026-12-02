@@ -1,0 +1,29 @@
+services:
+  db:
+    volumes:
+      - type: tmpfs
+        target: /var/lib/postgresql/data
+        tmpfs: {size: 268435456}
+  app:
+    environment: {APP_ENV: test}
+  backend-test:
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    build: {context: ., target: backend-test}
+    environment:
+      APP_ENV: test
+      DB_HOST: db
+      DB_PASSWORD: local-only-ledger
+      DJANGO_SECRET_KEY: test-only
+      RELEASE_SCHEMA: ledger_tests
+    depends_on:
+      db: {condition: service_healthy}
+      mock: {condition: service_started}
+  browser-test:
+    tmpfs: ["/tmp:size=512m,mode=1777"]
+    build: {context: ., target: browser-test}
+    environment: {BASE_URL: "http://app:8000"}
+    ipc: host
+    depends_on:
+      app: {condition: service_healthy}
+networks:
+  default: {internal: true}

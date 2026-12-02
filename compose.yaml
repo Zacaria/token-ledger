@@ -1,0 +1,48 @@
+x-config: &config
+  RELEASE_SCHEMA: ${RELEASE_SCHEMA:-ledger_local}
+  APP_ENV: local
+  DB_PASSWORD: local-only-ledger
+  DJANGO_SECRET_KEY: local-only-ledger-django
+  DB_HOST: db
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: local-only-ledger
+    volumes: [ledger-db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ledger -d ledger"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  mock:
+    image: python:3.13-slim-bookworm
+    volumes: ["./mock:/mock:ro"]
+    command: ["python", "/mock/server.py"]
+  migrate:
+    build: {context: ., target: app}
+    environment:
+      <<: *config
+      RUNTIME_PASSWORD: local-only-web
+    depends_on:
+      db: {condition: service_healthy}
+    command: ["python", "migrate.py"]
+  app:
+    build: {context: ., target: app}
+    environment:
+      <<: *config
+      DB_USER: ${RELEASE_SCHEMA:-ledger_local}_web
+      DB_PASSWORD: local-only-web
+    command: ["gunicorn", "ledger.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-"]
+    depends_on:
+      db: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+      mock: {condition: service_started}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+volumes: {ledger-db: {}}

@@ -1,0 +1,6 @@
+{
+  "type":"object","required":["offers","source","unavailable"],
+  "properties":{"source":{"enum":["fixture","live"]},"unavailable":{"type":"integer","minimum":0},
+  "offers":{"type":"array","items":{"type":"object","required":["id","name","input","cache_read","output","checked_at","stale","provider"],
+    "properties":{"id":{"type":"string"},"name":{"type":"string"},"input":{"type":"number","minimum":0},"cache_read":{"type":["number","null"],"minimum":0},"output":{"type":"number","minimum":0},"checked_at":{"type":"string","format":"date-time"},"stale":{"type":"boolean"},"provider":{"type":"string"}}}}}
+}

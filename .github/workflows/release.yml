@@ -1,0 +1,84 @@
+name: Release or roll back
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Repository branch, tag or SHA to deploy (full prior SHA for rollback)
+        required: true
+      environment:
+        type: choice
+        options: [preproduction, production]
+        required: true
+      operation:
+        type: choice
+        options: [deploy, rollback]
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.environment }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref_name == github.event.repository.default_branch && inputs.operation == 'deploy'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.5
+          terraform_wrapper: false
+      - run: VERIFIED_IMAGE_TAG="$(git rev-parse HEAD)" make ci
+      - name: Package the verified app image
+        run: |
+          docker image save "token-ledger-ci-app:$(git rev-parse HEAD)" | gzip -1 > "$RUNNER_TEMP/app.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-image
+          path: ${{ runner.temp }}/app.tar.gz
+          retention-days: 1
+  release:
+    needs: build
+    if: >-
+      always() && !cancelled() && github.ref_name == github.event.repository.default_branch &&
+      (needs.build.result == 'success' || inputs.operation == 'rollback')
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out release tooling from the dispatch commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: inputs.operation == 'deploy'
+        with:
+          name: verified-image
+          path: ${{ runner.temp }}/verified
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.5
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Deploy immutable release
+        env:
+          RELEASE_SHA: ${{ needs.build.outputs.sha || inputs.ref }}
+          OPERATION: ${{ inputs.operation }}
+          TF_VAR_environment: ${{ inputs.environment }}
+          TF_VAR_hostname: ${{ vars.APP_HOSTNAME }}
+          TF_VAR_zone_id: ${{ vars.HOSTED_ZONE_ID }}
+          STATE_BUCKET: ${{ vars.STATE_BUCKET }}
+        run: ./scripts/release.sh

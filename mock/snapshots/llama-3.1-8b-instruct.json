@@ -1,0 +1,340 @@
+{
+  "query": "meta-llama/llama-3.1-8b-instruct",
+  "model": {
+    "id": "meta-llama/llama-3.1-8b-instruct",
+    "name": "Meta: Llama 3.1 8B Instruct",
+    "new_listing": null,
+    "retirement": null
+  },
+  "ambiguous": false,
+  "other_matches": [],
+  "sort": "blended",
+  "cheapest": {
+    "provider": "DeepInfra",
+    "via": "direct",
+    "via_name": null,
+    "offer_url": "https://deepinfra.com/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+    "offer_url_kind": "offer",
+    "seller_url": null,
+    "aggregated_price": false,
+    "points_based": false,
+    "deactivated_by_seller": false,
+    "provider_deprecated": false,
+    "price_differs_from_page": false,
+    "verified": null,
+    "retired_by_lab_served": null,
+    "variant": "turbo",
+    "tier": "standard",
+    "tiered": false,
+    "price_tiers": null,
+    "applied_tier": null,
+    "input_per_1M": 0.02,
+    "output_per_1M": 0.04,
+    "cache_read_per_1M": null,
+    "blended_per_1M": 0.025,
+    "currency": "USD",
+    "original_currency": "USD",
+    "original_input_per_1M": 0.02,
+    "original_output_per_1M": 0.04,
+    "original_cache_read_per_1M": null,
+    "platform_fee": null,
+    "blended_with_fee_per_1M": 0.025,
+    "quantization": "fp8",
+    "quantization_source": "declared",
+    "context_length": 131072,
+    "max_output_tokens": 0,
+    "uptime_30m": null,
+    "uptime_provenance": null,
+    "supports_tools": true,
+    "supports_json": true,
+    "supports_vision": false,
+    "backend_unknown": false,
+    "conditions": {
+      "provider": {
+        "regions": {
+          "value": "US",
+          "code": "US",
+          "source_url": "https://deepinfra.com/privacy",
+          "checked_at": "2026-11-29T16:07:25.925Z"
+        },
+        "data_hosting_region": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "data_retention": {
+          "value": "zero retention (in-memory only; exceptions for Google/Anthropic models, image outputs, debugging samples)",
+          "code": "none",
+          "source_url": "https://docs.deepinfra.com/account/data-privacy",
+          "checked_at": "2026-11-29T16:07:25.925Z"
+        },
+        "training_on_prompts": {
+          "value": "no (except Google/Anthropic models per their policies)",
+          "code": "no",
+          "source_url": "https://deepinfra.com/terms",
+          "checked_at": "2026-11-29T22:12:53.690Z"
+        },
+        "rate_limits": {
+          "value": "200 concurrent requests per model (no RPM cap); increase on request",
+          "code": "published",
+          "source_url": "https://docs.deepinfra.com/account/rate-limits",
+          "checked_at": "2026-11-29T22:12:53.690Z"
+        },
+        "sla": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "access": {
+          "signup": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "minimum_spend": {
+            "value": "No minimum purchase, credit top-up, or monthly spend required; every account gets a default limit of 200 concurrent requests per model.",
+            "code": "none",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "payment_card": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "excluded_countries": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "identity_verification": {
+            "value": "No identity, business or phone verification is mentioned; rate limits apply without KYC",
+            "code": "not_required",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          }
+        },
+        "tools": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "json": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "vision": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        }
+      },
+      "via": null
+    },
+    "promo": false,
+    "promo_source": null,
+    "confidence": null,
+    "promo_since": null,
+    "promo_page_read_at": null,
+    "promo_seen_on_page_at": null,
+    "promo_ends_at": null,
+    "promo_expired": false,
+    "price_before_promo": null,
+    "peak_pricing": null,
+    "official_list_price": null,
+    "below_official_list": false,
+    "price_since": "2026-09-14T20:33:18.154Z",
+    "checked_at": "2026-12-02T15:30:53.832Z",
+    "stale": false,
+    "price_context": [],
+    "also_via": [
+      "requesty"
+    ],
+    "unverified": []
+  },
+  "offers_total": 13,
+  "offers": [
+    {
+      "provider": "DeepInfra",
+      "via": "direct",
+      "via_name": null,
+      "offer_url": "https://deepinfra.com/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+      "offer_url_kind": "offer",
+      "seller_url": null,
+      "aggregated_price": false,
+      "points_based": false,
+      "deactivated_by_seller": false,
+      "provider_deprecated": false,
+      "price_differs_from_page": false,
+      "verified": null,
+      "retired_by_lab_served": null,
+      "variant": "turbo",
+      "tier": "standard",
+      "tiered": false,
+      "price_tiers": null,
+      "applied_tier": null,
+      "input_per_1M": 0.02,
+      "output_per_1M": 0.04,
+      "cache_read_per_1M": null,
+      "blended_per_1M": 0.025,
+      "currency": "USD",
+      "original_currency": "USD",
+      "original_input_per_1M": 0.02,
+      "original_output_per_1M": 0.04,
+      "original_cache_read_per_1M": null,
+      "platform_fee": null,
+      "blended_with_fee_per_1M": 0.025,
+      "quantization": "fp8",
+      "quantization_source": "declared",
+      "context_length": 131072,
+      "max_output_tokens": 0,
+      "uptime_30m": null,
+      "uptime_provenance": null,
+      "supports_tools": true,
+      "supports_json": true,
+      "supports_vision": false,
+      "backend_unknown": false,
+      "conditions": {
+        "provider": {
+          "regions": {
+            "value": "US",
+            "code": "US",
+            "source_url": "https://deepinfra.com/privacy",
+            "checked_at": "2026-11-29T16:07:25.925Z"
+          },
+          "data_hosting_region": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "data_retention": {
+            "value": "zero retention (in-memory only; exceptions for Google/Anthropic models, image outputs, debugging samples)",
+            "code": "none",
+            "source_url": "https://docs.deepinfra.com/account/data-privacy",
+            "checked_at": "2026-11-29T16:07:25.925Z"
+          },
+          "training_on_prompts": {
+            "value": "no (except Google/Anthropic models per their policies)",
+            "code": "no",
+            "source_url": "https://deepinfra.com/terms",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "rate_limits": {
+            "value": "200 concurrent requests per model (no RPM cap); increase on request",
+            "code": "published",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "sla": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "access": {
+            "signup": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            },
+            "minimum_spend": {
+              "value": "No minimum purchase, credit top-up, or monthly spend required; every account gets a default limit of 200 concurrent requests per model.",
+              "code": "none",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            },
+            "payment_card": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            },
+            "excluded_countries": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            },
+            "identity_verification": {
+              "value": "No identity, business or phone verification is mentioned; rate limits apply without KYC",
+              "code": "not_required",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            }
+          },
+          "tools": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "json": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "vision": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          }
+        },
+        "via": null
+      },
+      "promo": false,
+      "promo_source": null,
+      "confidence": null,
+      "promo_since": null,
+      "promo_page_read_at": null,
+      "promo_seen_on_page_at": null,
+      "promo_ends_at": null,
+      "promo_expired": false,
+      "price_before_promo": null,
+      "peak_pricing": null,
+      "official_list_price": null,
+      "below_official_list": false,
+      "price_since": "2026-09-14T20:33:18.154Z",
+      "checked_at": "2026-12-02T15:30:53.832Z",
+      "stale": false,
+      "price_context": [],
+      "also_via": [
+        "requesty"
+      ],
+      "unverified": []
+    }
+  ],
+  "offers_truncated": true,
+  "hidden_tiers": {
+    "flex": 1
+  },
+  "filters_unknown": {},
+  "strict": false,
+  "stale_hidden": 6,
+  "explanation": {
+    "considered": 34,
+    "eligible": 13,
+    "excluded": {
+      "stale": 6,
+      "not_verified": 2,
+      "no_public_page": 1,
+      "provider_price_not_shown": 6,
+      "tier_hidden": 1,
+      "duplicate": 5
+    },
+    "reason": "cheapest eligible offer by blended_per_1M"
+  },
+  "fetched_at": "2026-12-02T15:30:53.832Z"
+}

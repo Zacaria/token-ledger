@@ -1,0 +1,489 @@
+{
+  "query": "deepseek/deepseek-r1",
+  "model": {
+    "id": "deepseek/deepseek-r1",
+    "name": "DeepSeek: R1",
+    "new_listing": null,
+    "retirement": null
+  },
+  "ambiguous": false,
+  "other_matches": [],
+  "sort": "blended",
+  "cheapest": {
+    "provider": "DeepInfra",
+    "via": "requesty",
+    "via_name": "Requesty",
+    "offer_url": "https://www.requesty.ai/model/deepseek/deepseek-r1",
+    "offer_url_kind": "offer",
+    "seller_url": null,
+    "aggregated_price": false,
+    "points_based": false,
+    "deactivated_by_seller": false,
+    "provider_deprecated": false,
+    "price_differs_from_page": false,
+    "verified": null,
+    "retired_by_lab_served": null,
+    "variant": null,
+    "tier": "standard",
+    "tiered": false,
+    "price_tiers": null,
+    "applied_tier": null,
+    "input_per_1M": 0.85,
+    "output_per_1M": 2.5,
+    "cache_read_per_1M": 0.85,
+    "blended_per_1M": 1.2625,
+    "currency": "USD",
+    "original_currency": "USD",
+    "original_input_per_1M": 0.85,
+    "original_output_per_1M": 2.5,
+    "original_cache_read_per_1M": 0.85,
+    "platform_fee": {
+      "rate": 0.05,
+      "quote": "Pay as you go 5% markup",
+      "source_url": "https://www.requesty.ai/pricing",
+      "read_at": "2026-12-02T10:11:18.313Z"
+    },
+    "blended_with_fee_per_1M": 1.3256,
+    "quantization": "unknown",
+    "quantization_source": "unknown",
+    "context_length": 64000,
+    "max_output_tokens": 8192,
+    "uptime_30m": null,
+    "uptime_provenance": null,
+    "supports_tools": true,
+    "supports_json": false,
+    "supports_vision": false,
+    "backend_unknown": false,
+    "conditions": {
+      "provider": {
+        "regions": {
+          "value": "US",
+          "code": "US",
+          "source_url": "https://deepinfra.com/privacy",
+          "checked_at": "2026-11-29T16:07:25.925Z"
+        },
+        "data_hosting_region": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "data_retention": {
+          "value": "zero retention (in-memory only; exceptions for Google/Anthropic models, image outputs, debugging samples)",
+          "code": "none",
+          "source_url": "https://docs.deepinfra.com/account/data-privacy",
+          "checked_at": "2026-11-29T16:07:25.925Z"
+        },
+        "training_on_prompts": {
+          "value": "no (except Google/Anthropic models per their policies)",
+          "code": "no",
+          "source_url": "https://deepinfra.com/terms",
+          "checked_at": "2026-11-29T22:12:53.690Z"
+        },
+        "rate_limits": {
+          "value": "200 concurrent requests per model (no RPM cap); increase on request",
+          "code": "published",
+          "source_url": "https://docs.deepinfra.com/account/rate-limits",
+          "checked_at": "2026-11-29T22:12:53.690Z"
+        },
+        "sla": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "access": {
+          "signup": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "minimum_spend": {
+            "value": "No minimum purchase, credit top-up, or monthly spend required; every account gets a default limit of 200 concurrent requests per model.",
+            "code": "none",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "payment_card": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "excluded_countries": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "identity_verification": {
+            "value": "No identity, business or phone verification is mentioned; rate limits apply without KYC",
+            "code": "not_required",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          }
+        },
+        "tools": {
+          "value": "yes",
+          "code": "yes",
+          "source_url": null,
+          "checked_at": "2026-12-02T14:20:52.231Z"
+        },
+        "json": {
+          "value": "no",
+          "code": "no",
+          "source_url": null,
+          "checked_at": "2026-12-02T14:20:52.231Z"
+        },
+        "vision": {
+          "value": "no",
+          "code": "no",
+          "source_url": null,
+          "checked_at": "2026-12-02T14:20:52.231Z"
+        }
+      },
+      "via": {
+        "regions": {
+          "value": "Global/US/AP; EU option (Frankfurt, eu-central-1) for Requesty processing; inference location follows model",
+          "code": "global",
+          "source_url": "https://docs.requesty.ai/features/eu-routing",
+          "checked_at": "2026-11-29T16:07:25.925Z"
+        },
+        "data_hosting_region": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "data_retention": {
+          "value": "up to 30 days",
+          "code": "limited",
+          "source_url": "https://www.requesty.ai/privacy",
+          "checked_at": "2026-11-29T16:07:25.925Z"
+        },
+        "training_on_prompts": {
+          "value": "no on paid plans (free plan accounts may be used; upstream providers vary)",
+          "code": "conditional",
+          "source_url": "https://www.requesty.ai/privacy",
+          "checked_at": "2026-11-29T16:07:25.925Z"
+        },
+        "rate_limits": {
+          "value": "no RPM cap; in-flight concurrency limit set by tier and balance",
+          "code": "none_published",
+          "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+          "checked_at": "2026-11-29T22:12:53.690Z"
+        },
+        "sla": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "access": {
+          "signup": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+            "checked_at": "2026-11-29T10:00:15.755Z"
+          },
+          "minimum_spend": {
+            "value": "No minimum purchase, top-up, or spend required; the page only describes in-flight concurrency limits based on balance and tier.",
+            "code": "none",
+            "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+            "checked_at": "2026-11-29T10:00:15.755Z"
+          },
+          "payment_card": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+            "checked_at": "2026-11-29T10:00:15.755Z"
+          },
+          "excluded_countries": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+            "checked_at": "2026-11-29T10:00:15.755Z"
+          },
+          "identity_verification": {
+            "value": "No identity, business, or phone verification mentioned; access is governed by balance and tier-based in-flight limits",
+            "code": "not_required",
+            "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+            "checked_at": "2026-11-29T10:00:15.755Z"
+          }
+        }
+      }
+    },
+    "promo": false,
+    "promo_source": null,
+    "confidence": null,
+    "promo_since": null,
+    "promo_page_read_at": null,
+    "promo_seen_on_page_at": null,
+    "promo_ends_at": null,
+    "promo_expired": false,
+    "price_before_promo": null,
+    "peak_pricing": null,
+    "official_list_price": null,
+    "below_official_list": false,
+    "price_since": "2026-09-15T02:50:39.832Z",
+    "checked_at": "2026-12-02T14:20:52.231Z",
+    "stale": false,
+    "price_context": [
+      {
+        "type": "cached_input",
+        "cache_read_per_1M": 0.85
+      }
+    ],
+    "also_via": [],
+    "unverified": []
+  },
+  "offers_total": 3,
+  "offers": [
+    {
+      "provider": "DeepInfra",
+      "via": "requesty",
+      "via_name": "Requesty",
+      "offer_url": "https://www.requesty.ai/model/deepseek/deepseek-r1",
+      "offer_url_kind": "offer",
+      "seller_url": null,
+      "aggregated_price": false,
+      "points_based": false,
+      "deactivated_by_seller": false,
+      "provider_deprecated": false,
+      "price_differs_from_page": false,
+      "verified": null,
+      "retired_by_lab_served": null,
+      "variant": null,
+      "tier": "standard",
+      "tiered": false,
+      "price_tiers": null,
+      "applied_tier": null,
+      "input_per_1M": 0.85,
+      "output_per_1M": 2.5,
+      "cache_read_per_1M": 0.85,
+      "blended_per_1M": 1.2625,
+      "currency": "USD",
+      "original_currency": "USD",
+      "original_input_per_1M": 0.85,
+      "original_output_per_1M": 2.5,
+      "original_cache_read_per_1M": 0.85,
+      "platform_fee": {
+        "rate": 0.05,
+        "quote": "Pay as you go 5% markup",
+        "source_url": "https://www.requesty.ai/pricing",
+        "read_at": "2026-12-02T10:11:18.313Z"
+      },
+      "blended_with_fee_per_1M": 1.3256,
+      "quantization": "unknown",
+      "quantization_source": "unknown",
+      "context_length": 64000,
+      "max_output_tokens": 8192,
+      "uptime_30m": null,
+      "uptime_provenance": null,
+      "supports_tools": true,
+      "supports_json": false,
+      "supports_vision": false,
+      "backend_unknown": false,
+      "conditions": {
+        "provider": {
+          "regions": {
+            "value": "US",
+            "code": "US",
+            "source_url": "https://deepinfra.com/privacy",
+            "checked_at": "2026-11-29T16:07:25.925Z"
+          },
+          "data_hosting_region": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "data_retention": {
+            "value": "zero retention (in-memory only; exceptions for Google/Anthropic models, image outputs, debugging samples)",
+            "code": "none",
+            "source_url": "https://docs.deepinfra.com/account/data-privacy",
+            "checked_at": "2026-11-29T16:07:25.925Z"
+          },
+          "training_on_prompts": {
+            "value": "no (except Google/Anthropic models per their policies)",
+            "code": "no",
+            "source_url": "https://deepinfra.com/terms",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "rate_limits": {
+            "value": "200 concurrent requests per model (no RPM cap); increase on request",
+            "code": "published",
+            "source_url": "https://docs.deepinfra.com/account/rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "sla": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "access": {
+            "signup": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            },
+            "minimum_spend": {
+              "value": "No minimum purchase, credit top-up, or monthly spend required; every account gets a default limit of 200 concurrent requests per model.",
+              "code": "none",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            },
+            "payment_card": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            },
+            "excluded_countries": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            },
+            "identity_verification": {
+              "value": "No identity, business or phone verification is mentioned; rate limits apply without KYC",
+              "code": "not_required",
+              "source_url": "https://docs.deepinfra.com/account/rate-limits",
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            }
+          },
+          "tools": {
+            "value": "yes",
+            "code": "yes",
+            "source_url": null,
+            "checked_at": "2026-12-02T14:20:52.231Z"
+          },
+          "json": {
+            "value": "no",
+            "code": "no",
+            "source_url": null,
+            "checked_at": "2026-12-02T14:20:52.231Z"
+          },
+          "vision": {
+            "value": "no",
+            "code": "no",
+            "source_url": null,
+            "checked_at": "2026-12-02T14:20:52.231Z"
+          }
+        },
+        "via": {
+          "regions": {
+            "value": "Global/US/AP; EU option (Frankfurt, eu-central-1) for Requesty processing; inference location follows model",
+            "code": "global",
+            "source_url": "https://docs.requesty.ai/features/eu-routing",
+            "checked_at": "2026-11-29T16:07:25.925Z"
+          },
+          "data_hosting_region": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "data_retention": {
+            "value": "up to 30 days",
+            "code": "limited",
+            "source_url": "https://www.requesty.ai/privacy",
+            "checked_at": "2026-11-29T16:07:25.925Z"
+          },
+          "training_on_prompts": {
+            "value": "no on paid plans (free plan accounts may be used; upstream providers vary)",
+            "code": "conditional",
+            "source_url": "https://www.requesty.ai/privacy",
+            "checked_at": "2026-11-29T16:07:25.925Z"
+          },
+          "rate_limits": {
+            "value": "no RPM cap; in-flight concurrency limit set by tier and balance",
+            "code": "none_published",
+            "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "sla": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "access": {
+            "signup": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+              "checked_at": "2026-11-29T10:00:15.755Z"
+            },
+            "minimum_spend": {
+              "value": "No minimum purchase, top-up, or spend required; the page only describes in-flight concurrency limits based on balance and tier.",
+              "code": "none",
+              "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+              "checked_at": "2026-11-29T10:00:15.755Z"
+            },
+            "payment_card": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+              "checked_at": "2026-11-29T10:00:15.755Z"
+            },
+            "excluded_countries": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+              "checked_at": "2026-11-29T10:00:15.755Z"
+            },
+            "identity_verification": {
+              "value": "No identity, business, or phone verification mentioned; access is governed by balance and tier-based in-flight limits",
+              "code": "not_required",
+              "source_url": "https://docs.requesty.ai/features/in-flight-rate-limits",
+              "checked_at": "2026-11-29T10:00:15.755Z"
+            }
+          }
+        }
+      },
+      "promo": false,
+      "promo_source": null,
+      "confidence": null,
+      "promo_since": null,
+      "promo_page_read_at": null,
+      "promo_seen_on_page_at": null,
+      "promo_ends_at": null,
+      "promo_expired": false,
+      "price_before_promo": null,
+      "peak_pricing": null,
+      "official_list_price": null,
+      "below_official_list": false,
+      "price_since": "2026-09-15T02:50:39.832Z",
+      "checked_at": "2026-12-02T14:20:52.231Z",
+      "stale": false,
+      "price_context": [
+        {
+          "type": "cached_input",
+          "cache_read_per_1M": 0.85
+        }
+      ],
+      "also_via": [],
+      "unverified": []
+    }
+  ],
+  "offers_truncated": true,
+  "hidden_tiers": {},
+  "filters_unknown": {},
+  "strict": false,
+  "stale_hidden": 2,
+  "explanation": {
+    "considered": 7,
+    "eligible": 3,
+    "excluded": {
+      "stale": 2,
+      "not_verified": 1,
+      "provider_price_not_shown": 1
+    },
+    "reason": "cheapest eligible offer by blended_per_1M"
+  },
+  "fetched_at": "2026-12-02T15:30:51.363Z"
+}

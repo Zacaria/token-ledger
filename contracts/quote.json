@@ -1,0 +1,8 @@
+{
+  "type":"object","required":["model","cheapest"],
+  "properties":{
+    "model":{"type":"object","required":["id"],"properties":{"id":{"type":"string"}}},
+    "cheapest":{"type":"object","required":["provider","currency","checked_at","stale","input_per_1M","output_per_1M"],
+      "properties":{"provider":{"type":"string","minLength":1},"currency":{"const":"USD"},"checked_at":{"type":"string","format":"date-time"},"stale":{"type":"boolean"},"input_per_1M":{"type":"number","minimum":0},"cache_read_per_1M":{"type":["number","null"],"minimum":0},"output_per_1M":{"type":"number","minimum":0}}}
+  }
+}

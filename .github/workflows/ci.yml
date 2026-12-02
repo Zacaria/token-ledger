@@ -1,0 +1,24 @@
+name: Manual CI
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to verify
+        required: true
+        default: main
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.7.5
+          terraform_wrapper: false
+      - run: make ci
+      - run: git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"

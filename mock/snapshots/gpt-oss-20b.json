@@ -1,0 +1,497 @@
+{
+  "query": "openai/gpt-oss-20b",
+  "model": {
+    "id": "openai/gpt-oss-20b",
+    "name": "OpenAI: gpt-oss-20b",
+    "new_listing": null,
+    "retirement": null
+  },
+  "ambiguous": false,
+  "other_matches": [],
+  "sort": "blended",
+  "cheapest": {
+    "provider": "Darkbloom",
+    "via": "openrouter",
+    "via_name": "OpenRouter",
+    "offer_url": "https://openrouter.ai/openai/gpt-oss-20b",
+    "offer_url_kind": "offer",
+    "seller_url": null,
+    "aggregated_price": false,
+    "points_based": false,
+    "deactivated_by_seller": false,
+    "provider_deprecated": false,
+    "price_differs_from_page": false,
+    "verified": null,
+    "retired_by_lab_served": null,
+    "variant": null,
+    "tier": "standard",
+    "tiered": false,
+    "price_tiers": null,
+    "applied_tier": null,
+    "input_per_1M": 0.017,
+    "output_per_1M": 0.085,
+    "cache_read_per_1M": 0.0085,
+    "blended_per_1M": 0.034,
+    "currency": "USD",
+    "original_currency": "USD",
+    "original_input_per_1M": 0.017,
+    "original_output_per_1M": 0.085,
+    "original_cache_read_per_1M": 0.0085,
+    "platform_fee": {
+      "rate": 0.055,
+      "quote": "OpenRouter's fee is charged when you buy credits, 5.5% on Standard",
+      "source_url": "https://openrouter.ai/pricing",
+      "read_at": "2026-12-02T10:11:18.313Z"
+    },
+    "blended_with_fee_per_1M": 0.0359,
+    "quantization": "fp4",
+    "quantization_source": "declared",
+    "context_length": 131072,
+    "max_output_tokens": 117964,
+    "uptime_30m": 100,
+    "uptime_provenance": "aggregator",
+    "supports_tools": true,
+    "supports_json": true,
+    "supports_vision": false,
+    "backend_unknown": false,
+    "conditions": {
+      "provider": {
+        "regions": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "data_hosting_region": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "data_retention": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "training_on_prompts": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "rate_limits": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "sla": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "access": {
+          "signup": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "minimum_spend": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "payment_card": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "excluded_countries": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "identity_verification": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          }
+        },
+        "tools": {
+          "value": "yes",
+          "code": "yes",
+          "source_url": null,
+          "checked_at": "2026-12-02T14:10:47.181Z"
+        },
+        "json": {
+          "value": "yes",
+          "code": "yes",
+          "source_url": null,
+          "checked_at": "2026-12-02T14:10:47.181Z"
+        },
+        "vision": {
+          "value": "no",
+          "code": "no",
+          "source_url": null,
+          "checked_at": "2026-12-02T14:10:47.181Z"
+        }
+      },
+      "via": {
+        "regions": {
+          "value": "Global; in-region routing in the EU or the US is available on the Business and Enterprise plans through regional endpoints",
+          "code": "global",
+          "source_url": "https://openrouter.ai/docs/guides/privacy/provider-logging",
+          "checked_at": "2026-11-29T22:12:53.690Z"
+        },
+        "data_hosting_region": {
+          "value": "unknown",
+          "code": "unknown",
+          "source_url": null,
+          "checked_at": null
+        },
+        "data_retention": {
+          "value": "No prompt or response storage by default; logging is opt-in; retention at upstream providers varies",
+          "code": "none",
+          "source_url": "https://openrouter.ai/docs/guides/privacy/data-collection",
+          "checked_at": "2026-11-29T16:07:25.925Z"
+        },
+        "training_on_prompts": {
+          "value": "Opt-in: OpenRouter may use prompts and completions to improve its product in exchange for a 1% discount (off by default); providers that train on prompts can be excluded in account settings",
+          "code": "opt_in",
+          "source_url": "https://openrouter.ai/docs/guides/privacy/provider-logging",
+          "checked_at": "2026-11-29T22:12:53.690Z"
+        },
+        "rate_limits": {
+          "value": "Free models (`:free`): 20 requests per minute; 50 requests per day, or 1,000 per day with at least $10 of credits purchased",
+          "code": "published",
+          "source_url": null,
+          "checked_at": "2026-11-29T22:12:53.690Z"
+        },
+        "sla": {
+          "value": "SLAs are offered under enterprise agreements; no uptime percentage is published",
+          "code": "enterprise_only",
+          "source_url": "https://openrouter.ai/enterprise",
+          "checked_at": "2026-11-30T10:14:02.677Z"
+        },
+        "access": {
+          "signup": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": "2026-11-29T10:00:15.755Z"
+          },
+          "minimum_spend": {
+            "value": "account balance above zero",
+            "code": "required",
+            "source_url": null,
+            "checked_at": "2026-11-29T10:00:15.755Z"
+          },
+          "payment_card": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": "2026-11-29T10:00:15.755Z"
+          },
+          "excluded_countries": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": "2026-11-29T10:00:15.755Z"
+          },
+          "identity_verification": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          }
+        }
+      }
+    },
+    "promo": false,
+    "promo_source": null,
+    "confidence": null,
+    "promo_since": null,
+    "promo_page_read_at": null,
+    "promo_seen_on_page_at": null,
+    "promo_ends_at": null,
+    "promo_expired": false,
+    "price_before_promo": null,
+    "peak_pricing": null,
+    "official_list_price": null,
+    "below_official_list": false,
+    "price_since": "2026-11-27T17:45:48.061Z",
+    "checked_at": "2026-12-02T14:10:47.181Z",
+    "stale": false,
+    "price_context": [
+      {
+        "type": "cached_input",
+        "cache_read_per_1M": 0.0085
+      }
+    ],
+    "also_via": [],
+    "unverified": []
+  },
+  "offers_total": 19,
+  "offers": [
+    {
+      "provider": "Darkbloom",
+      "via": "openrouter",
+      "via_name": "OpenRouter",
+      "offer_url": "https://openrouter.ai/openai/gpt-oss-20b",
+      "offer_url_kind": "offer",
+      "seller_url": null,
+      "aggregated_price": false,
+      "points_based": false,
+      "deactivated_by_seller": false,
+      "provider_deprecated": false,
+      "price_differs_from_page": false,
+      "verified": null,
+      "retired_by_lab_served": null,
+      "variant": null,
+      "tier": "standard",
+      "tiered": false,
+      "price_tiers": null,
+      "applied_tier": null,
+      "input_per_1M": 0.017,
+      "output_per_1M": 0.085,
+      "cache_read_per_1M": 0.0085,
+      "blended_per_1M": 0.034,
+      "currency": "USD",
+      "original_currency": "USD",
+      "original_input_per_1M": 0.017,
+      "original_output_per_1M": 0.085,
+      "original_cache_read_per_1M": 0.0085,
+      "platform_fee": {
+        "rate": 0.055,
+        "quote": "OpenRouter's fee is charged when you buy credits, 5.5% on Standard",
+        "source_url": "https://openrouter.ai/pricing",
+        "read_at": "2026-12-02T10:11:18.313Z"
+      },
+      "blended_with_fee_per_1M": 0.0359,
+      "quantization": "fp4",
+      "quantization_source": "declared",
+      "context_length": 131072,
+      "max_output_tokens": 117964,
+      "uptime_30m": 100,
+      "uptime_provenance": "aggregator",
+      "supports_tools": true,
+      "supports_json": true,
+      "supports_vision": false,
+      "backend_unknown": false,
+      "conditions": {
+        "provider": {
+          "regions": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "data_hosting_region": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "data_retention": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "training_on_prompts": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "rate_limits": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "sla": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "access": {
+            "signup": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": null,
+              "checked_at": null
+            },
+            "minimum_spend": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": null,
+              "checked_at": null
+            },
+            "payment_card": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": null,
+              "checked_at": null
+            },
+            "excluded_countries": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": null,
+              "checked_at": null
+            },
+            "identity_verification": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": null,
+              "checked_at": null
+            }
+          },
+          "tools": {
+            "value": "yes",
+            "code": "yes",
+            "source_url": null,
+            "checked_at": "2026-12-02T14:10:47.181Z"
+          },
+          "json": {
+            "value": "yes",
+            "code": "yes",
+            "source_url": null,
+            "checked_at": "2026-12-02T14:10:47.181Z"
+          },
+          "vision": {
+            "value": "no",
+            "code": "no",
+            "source_url": null,
+            "checked_at": "2026-12-02T14:10:47.181Z"
+          }
+        },
+        "via": {
+          "regions": {
+            "value": "Global; in-region routing in the EU or the US is available on the Business and Enterprise plans through regional endpoints",
+            "code": "global",
+            "source_url": "https://openrouter.ai/docs/guides/privacy/provider-logging",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "data_hosting_region": {
+            "value": "unknown",
+            "code": "unknown",
+            "source_url": null,
+            "checked_at": null
+          },
+          "data_retention": {
+            "value": "No prompt or response storage by default; logging is opt-in; retention at upstream providers varies",
+            "code": "none",
+            "source_url": "https://openrouter.ai/docs/guides/privacy/data-collection",
+            "checked_at": "2026-11-29T16:07:25.925Z"
+          },
+          "training_on_prompts": {
+            "value": "Opt-in: OpenRouter may use prompts and completions to improve its product in exchange for a 1% discount (off by default); providers that train on prompts can be excluded in account settings",
+            "code": "opt_in",
+            "source_url": "https://openrouter.ai/docs/guides/privacy/provider-logging",
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "rate_limits": {
+            "value": "Free models (`:free`): 20 requests per minute; 50 requests per day, or 1,000 per day with at least $10 of credits purchased",
+            "code": "published",
+            "source_url": null,
+            "checked_at": "2026-11-29T22:12:53.690Z"
+          },
+          "sla": {
+            "value": "SLAs are offered under enterprise agreements; no uptime percentage is published",
+            "code": "enterprise_only",
+            "source_url": "https://openrouter.ai/enterprise",
+            "checked_at": "2026-11-30T10:14:02.677Z"
+          },
+          "access": {
+            "signup": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": null,
+              "checked_at": "2026-11-29T10:00:15.755Z"
+            },
+            "minimum_spend": {
+              "value": "account balance above zero",
+              "code": "required",
+              "source_url": null,
+              "checked_at": "2026-11-29T10:00:15.755Z"
+            },
+            "payment_card": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": null,
+              "checked_at": "2026-11-29T10:00:15.755Z"
+            },
+            "excluded_countries": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": null,
+              "checked_at": "2026-11-29T10:00:15.755Z"
+            },
+            "identity_verification": {
+              "value": "unknown",
+              "code": "unknown",
+              "source_url": null,
+              "checked_at": "2026-11-29T22:12:53.690Z"
+            }
+          }
+        }
+      },
+      "promo": false,
+      "promo_source": null,
+      "confidence": null,
+      "promo_since": null,
+      "promo_page_read_at": null,
+      "promo_seen_on_page_at": null,
+      "promo_ends_at": null,
+      "promo_expired": false,
+      "price_before_promo": null,
+      "peak_pricing": null,
+      "official_list_price": null,
+      "below_official_list": false,
+      "price_since": "2026-11-27T17:45:48.061Z",
+      "checked_at": "2026-12-02T14:10:47.181Z",
+      "stale": false,
+      "price_context": [
+        {
+          "type": "cached_input",
+          "cache_read_per_1M": 0.0085
+        }
+      ],
+      "also_via": [],
+      "unverified": []
+    }
+  ],
+  "offers_truncated": true,
+  "hidden_tiers": {
+    "flex": 2
+  },
+  "filters_unknown": {},
+  "strict": false,
+  "stale_hidden": 11,
+  "explanation": {
+    "considered": 69,
+    "eligible": 19,
+    "excluded": {
+      "stale": 11,
+      "no_public_page": 4,
+      "not_verified": 2,
+      "provider_price_not_shown": 15,
+      "deactivated_by_seller": 1,
+      "price_differs_from_page": 1,
+      "points_based": 1,
+      "tier_hidden": 2,
+      "duplicate": 13
+    },
+    "reason": "cheapest eligible offer by blended_per_1M"
+  },
+  "fetched_at": "2026-12-02T15:32:17.956Z"
+}
