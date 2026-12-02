@@ -92,6 +92,14 @@ class StackTests(unittest.TestCase):
 
         discovery = client.get("/api/v1").json()
         self.assertEqual(discovery["mcp"], "/mcp")
+        for page in (
+            discovery["docs"],
+            "/docs/mcp.html",
+            "/docs/swagger.html",
+            discovery["openapi"],
+        ):
+            self.assertEqual(client.get(page).status_code, 200, page)
+        self.assertEqual(client.get("/docs").headers["Location"], "docs/")
         self.assertEqual(
             rpc(
                 "initialize",

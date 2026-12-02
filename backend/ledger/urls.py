@@ -44,6 +44,8 @@ def api_index(request):
             "models": "/api/v1/models",
             "prices": "/api/v1/prices",
             "mcp": "/mcp",
+            "docs": "/docs/",
+            "openapi": "/docs/openapi.yaml",
             "rates": "USD per million tokens",
             "examples": {
                 "search": "/api/v1/models?search=deepseek",

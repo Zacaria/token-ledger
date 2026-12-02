@@ -1,0 +1,60 @@
+# HTTP API
+
+Base URL: `https://token-ledger.havesomecode.io`. Every route is `GET`, returns JSON and allows any origin (CORS `*`). Full schema: [`openapi.yaml`](https://token-ledger.havesomecode.io/docs/openapi.yaml), interactive in [Swagger](https://token-ledger.havesomecode.io/docs/swagger.html).
+
+## Search models
+
+`GET /api/v1/models?search=<term>`
+
+Finds models by name or ID. `search` is optional, 100 characters max. Returns up to 50 matches plus the total count.
+
+```sh
+curl 'https://token-ledger.havesomecode.io/api/v1/models?search=qwen3-coder'
+```
+
+```json
+{
+  "count": 5,
+  "models": [
+    { "id": "qwen/qwen3-coder", "name": "Qwen: Qwen3 Coder 480B A35B" },
+    { "id": "qwen/qwen3-coder-next", "name": "Qwen: Qwen3 Coder Next" }
+  ],
+  "stale": false
+}
+```
+
+Use an `id` from here as `model` below.
+
+## Get prices
+
+`GET /api/v1/prices?model=<id>`
+
+Returns the cheapest quote for that model. Without `model`, returns the three starter models.
+
+```sh
+curl 'https://token-ledger.havesomecode.io/api/v1/prices?model=qwen/qwen3-coder'
+```
+
+| Field | Meaning |
+| --- | --- |
+| `input` | USD per million input tokens |
+| `cache_read` | USD per million cached input tokens, `null` when the provider has none |
+| `output` | USD per million output tokens |
+| `provider` | Provider offering that price |
+| `checked_at` | When the quote was fetched |
+| `stale` | `true` when the source is down and this is the last known quote |
+| `unavailable` | Number of requested models with no quote |
+
+## Status codes
+
+| Code | When |
+| --- | --- |
+| `200` | At least one quote, or search results |
+| `400` | Search term over 100 characters |
+| `404` | `model` is not in the catalog |
+| `429` | Rate limit reached; wait `Retry-After` seconds |
+| `503` | No quote or catalog available right now |
+
+## Discovery
+
+`GET /api/v1` lists the routes, field meanings, live limits and examples.

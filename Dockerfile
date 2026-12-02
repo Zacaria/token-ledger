@@ -6,6 +6,13 @@ FROM web-deps AS web
 COPY frontend/ .
 RUN npm run build
 
+FROM node:22-bookworm-slim AS docs
+WORKDIR /docs
+COPY docs/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY docs/ .
+RUN npm run build
+
 FROM ghcr.io/astral-sh/uv:0.9.18 AS uv
 FROM python:3.13-slim-bookworm AS base
 WORKDIR /app
@@ -15,6 +22,7 @@ COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY backend/ ./
 COPY --from=web /src/dist /app/web
+COPY --from=docs /docs/.vitepress/dist /app/web/docs
 RUN useradd --system --uid 10001 ledger
 FROM base AS backend-test
 RUN uv sync --frozen --no-install-project

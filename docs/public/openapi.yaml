@@ -1,0 +1,125 @@
+openapi: 3.1.0
+info:
+  title: Token Ledger API
+  version: "1"
+  description: |
+    Public, read-only LLM inference prices in USD per million tokens. No API key.
+    Limits: 30 requests per minute per connection address, 120 per minute and 2,500 per UTC day
+    for the whole service, shared with the MCP endpoint. Over a limit you get HTTP 429 with
+    `Retry-After` in seconds.
+servers:
+  - url: https://token-ledger.havesomecode.io
+paths:
+  /api/v1:
+    get:
+      summary: Discovery
+      description: Routes, field meanings, active limits and examples.
+      operationId: discovery
+      responses:
+        "200":
+          description: Discovery document
+          content:
+            application/json:
+              schema: { type: object }
+        "429": { $ref: "#/components/responses/Limited" }
+  /api/v1/models:
+    get:
+      summary: Search models
+      description: Search the model catalog by name or model ID. Returns up to 50 matches and the total count.
+      operationId: searchModels
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema: { type: string, maxLength: 100 }
+          example: deepseek
+      responses:
+        "200":
+          description: Matching models
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ModelSearch" }
+        "400": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Limited" }
+        "503": { $ref: "#/components/responses/Error" }
+  /api/v1/prices:
+    get:
+      summary: Get prices
+      description: Cheapest provider quote for one catalog model, or the three starter models when `model` is omitted.
+      operationId: getPrices
+      parameters:
+        - name: model
+          in: query
+          required: false
+          schema: { type: string, maxLength: 255 }
+          example: deepseek/deepseek-v3.2
+      responses:
+        "200":
+          description: Quotes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Prices" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Limited" }
+        "503":
+          description: No quote available right now
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Prices" }
+components:
+  schemas:
+    ModelSearch:
+      type: object
+      required: [count, models]
+      properties:
+        count: { type: integer, description: Total matches upstream }
+        models:
+          type: array
+          items:
+            type: object
+            required: [id, name]
+            properties:
+              id: { type: string, example: deepseek/deepseek-v3.2 }
+              name: { type: string, example: DeepSeek V3.2 }
+        stale: { type: boolean, description: Served from cache after an upstream failure }
+    Prices:
+      type: object
+      required: [offers, unavailable, source]
+      properties:
+        source: { type: string, enum: [live, fixture] }
+        unavailable: { type: integer, minimum: 0, description: Requested models with no quote }
+        offers:
+          type: array
+          items: { $ref: "#/components/schemas/Offer" }
+    Offer:
+      type: object
+      required: [id, name, provider, input, cache_read, output, checked_at, stale]
+      properties:
+        id: { type: string, example: deepseek/deepseek-v3.2 }
+        name: { type: string, example: DeepSeek V3.2 }
+        provider: { type: string, example: DeepInfra }
+        input: { type: number, minimum: 0, description: USD per million input tokens }
+        cache_read: { type: [number, "null"], minimum: 0, description: USD per million cached input tokens }
+        output: { type: number, minimum: 0, description: USD per million output tokens }
+        checked_at: { type: string, format: date-time }
+        stale: { type: boolean, description: Last known quote, upstream currently unavailable }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Limited:
+      description: Rate limit reached
+      headers:
+        Retry-After:
+          schema: { type: integer }
+          description: Seconds to wait
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }

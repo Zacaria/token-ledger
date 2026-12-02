@@ -1,0 +1,62 @@
+# MCP
+
+Give your AI assistant live model prices. The server is read-only and needs no key.
+
+| Setting | Value |
+| --- | --- |
+| URL | `https://token-ledger.havesomecode.io/mcp` |
+| Transport | Streamable HTTP |
+| Auth | None |
+
+## Connect
+
+**Claude Code**
+
+```sh
+claude mcp add --transport http token-ledger https://token-ledger.havesomecode.io/mcp
+```
+
+**Codex** (`~/.codex/config.toml`)
+
+```toml
+[mcp_servers.token-ledger]
+url = "https://token-ledger.havesomecode.io/mcp"
+```
+
+**Claude, ChatGPT and other apps**: add a custom connector with the URL above.
+
+Then ask: « Compare DeepSeek V3.2 and Qwen3 Coder input and output prices. »
+
+## Tools
+
+### `search_models`
+
+Search the catalog by name or model ID.
+
+| Argument | Type | Required |
+| --- | --- | --- |
+| `search` | string, ≤ 100 chars | no |
+
+Returns the same JSON as [`GET /api/v1/models`](./api.md#search-models).
+
+### `get_prices`
+
+USD per million tokens for one catalog model, or the three starter models when `model` is omitted.
+
+| Argument | Type | Required |
+| --- | --- | --- |
+| `model` | string, ≤ 255 chars, a catalog `id` | no |
+
+Returns the same JSON as [`GET /api/v1/prices`](./api.md#get-prices).
+
+Both tools return their result as one JSON text block. `isError` is `true` when no data is available or the rate limit is reached.
+
+## Raw JSON-RPC
+
+```sh
+curl -s https://token-ledger.havesomecode.io/mcp \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_prices","arguments":{"model":"deepseek/deepseek-v3.2"}}}'
+```
+
+Protocol versions `2025-11-25`, `2025-06-18` and `2025-03-26` are supported. The server is stateless and returns plain JSON, never a stream. Messages are capped at 16 KiB. Browser requests from another origin are refused. MCP calls count against the [same limits](./index.md#limits) as the HTTP API.

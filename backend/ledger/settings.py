@@ -19,6 +19,9 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 WHITENOISE_ROOT = str(WEB_ROOT)
+WHITENOISE_INDEX_FILE = True
+# Vite and VitePress put only content-hashed files under assets/.
+WHITENOISE_IMMUTABLE_FILE_TEST = r"/assets/"
 ENVIRONMENT = os.getenv("APP_ENV", "local")
 release_sha = os.getenv("RAILWAY_GIT_COMMIT_SHA")
 SCHEMA = os.getenv("RELEASE_SCHEMA") or (f"ledger_{release_sha}" if release_sha else "ledger_local")
