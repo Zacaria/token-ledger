@@ -1,0 +1,12 @@
+[
+  {"period":"2026-10-04","provider":"DeepInfra","quantization":"fp4","variant":"","input_last":0.4,"output_last":0.6},
+  {"period":"2026-10-14","provider":"DeepInfra","quantization":"fp4","variant":"","input_last":0.4,"output_last":0.6},
+  {"period":"2026-10-24","provider":"DeepInfra","quantization":"fp4","variant":"","input_last":0.4,"output_last":0.6},
+  {"period":"2026-11-03","provider":"DeepInfra","quantization":"fp4","variant":"","input_last":0.3,"output_last":0.45},
+  {"period":"2026-11-13","provider":"DeepInfra","quantization":"fp4","variant":"","input_last":0.3,"output_last":0.45},
+  {"period":"2026-11-23","provider":"DeepInfra","quantization":"fp4","variant":"","input_last":0.3,"output_last":0.45},
+  {"period":"2026-12-01","provider":"DeepInfra","quantization":"fp4","variant":"","input_last":0.26,"output_last":0.38},
+  {"period":"2026-12-03","provider":"DeepInfra","quantization":"fp4","variant":"","input_last":0.26,"output_last":0.38},
+  {"period":"2026-10-04","provider":"DeepInfra","quantization":"fp8","variant":"","input_last":0.8,"output_last":1.2},
+  {"period":"2026-10-04","provider":"DeepInfra","quantization":"fp4","variant":"flex","input_last":0.01,"output_last":0.01}
+]

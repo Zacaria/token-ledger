@@ -31,7 +31,11 @@ it("recovers from catalog and quote failures, then validates the workload locall
       }),
     })
   vi.stubGlobal("fetch", (url: string) =>
-    url === "/api/prices" ? Promise.resolve({ ok: false }) : fetcher(url),
+    url.startsWith("/api/prices/history")
+      ? Promise.resolve({ ok: true, json: async () => ({ models: [{ points: [] }] }) })
+      : url === "/api/prices"
+        ? Promise.resolve({ ok: false })
+        : fetcher(url),
   )
   const user = userEvent.setup()
   render(<App />)
