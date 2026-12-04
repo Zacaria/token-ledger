@@ -5,7 +5,7 @@ import json
 from django.http import HttpResponse, JsonResponse
 
 from .provider import BudgetExceeded
-from .reads import read_models, read_prices
+from .reads import read_history, read_models, read_prices
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 TOOLS = {
@@ -15,6 +15,12 @@ TOOLS = {
         "model",
         255,
         read_prices,
+    ),
+    "get_price_history": (
+        "Get the daily price history of a catalog model (USD per million tokens) and its change since the first recorded day; omit model for the starter models.",
+        "model",
+        255,
+        read_history,
     ),
 }
 

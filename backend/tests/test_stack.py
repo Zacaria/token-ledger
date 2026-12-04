@@ -72,6 +72,45 @@ class StackTests(unittest.TestCase):
         RequestBudget.objects.all().delete()
         CatalogSearch.objects.all().delete()
         Quote.objects.all().delete()
+        from shared.history import _seeded, _seen
+        from shared.models import PricePoint
+
+        PricePoint.objects.using("shared").all().delete()
+        _seen.clear()
+        _seeded.clear()
+
+    def test_daily_history_and_seed(self):
+        from datetime import timedelta
+
+        from shared.models import PricePoint
+
+        cached_quote(MODEL)
+        cached_quote(MODEL)
+        points = PricePoint.objects.using("shared").filter(model_id=MODEL)
+        self.assertEqual(points.count(), 1)
+        today = timezone.now()
+        with patch("shared.history.timezone.now", return_value=today + timedelta(days=1)):
+            cached_quote(MODEL)
+        self.assertEqual(points.count(), 2)
+        points.all().delete()
+        from shared.history import _seen
+
+        _seen.clear()
+        cached_quote(MODEL)
+        with patch(
+            "shared.history.provider_get",
+            wraps=__import__("shared.history", fromlist=["provider_get"]).provider_get,
+        ) as fetch:
+            Client().get("/api/v1/prices/history", {"model": MODEL})
+            Client().get("/api/v1/prices/history", {"model": MODEL})
+            self.assertEqual(fetch.call_count, 1)
+        self.assertGreater(points.count(), 1)
+
+    def test_shared_database_failure_does_not_break_quotes(self):
+        from django.db import DatabaseError
+
+        with patch("shared.history.PricePoint.objects.using", side_effect=DatabaseError("offline")):
+            self.assertEqual(Client().get("/api/prices", {"model": MODEL}).status_code, 200)
 
     def test_alb_private_host_health(self):
         client = Client(HTTP_HOST="10.40.10.8:8000")
@@ -122,10 +161,13 @@ class StackTests(unittest.TestCase):
             202,
         )
         tools = rpc("tools/list").json()["result"]["tools"]
-        self.assertEqual({t["name"] for t in tools}, {"search_models", "get_prices"})
+        self.assertEqual(
+            {t["name"] for t in tools}, {"search_models", "get_prices", "get_price_history"}
+        )
         for endpoint, name, args in [
             (discovery["models"], "search_models", {"search": "gpt-oss"}),
             (discovery["prices"], "get_prices", {"model": MODEL}),
+            (discovery["history"], "get_price_history", {"model": MODEL}),
         ]:
             expected = client.get(endpoint, args)
             self.assertEqual(expected.status_code, 200)
