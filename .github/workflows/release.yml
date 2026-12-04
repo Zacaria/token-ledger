@@ -1,9 +1,9 @@
-name: Release or roll back
+name: Release, roll back or retire
 on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Repository branch, tag or SHA to deploy (full prior SHA for rollback)
+        description: Repository branch, tag or SHA to deploy (full SHA for rollback or retire)
         required: true
       environment:
         type: choice
@@ -11,7 +11,7 @@ on:
         required: true
       operation:
         type: choice
-        options: [deploy, rollback]
+        options: [deploy, rollback, retire]
         required: true
 permissions:
   contents: read
@@ -48,7 +48,7 @@ jobs:
     needs: build
     if: >-
       always() && !cancelled() && github.ref_name == github.event.repository.default_branch &&
-      (needs.build.result == 'success' || inputs.operation == 'rollback')
+      (needs.build.result == 'success' || inputs.operation == 'rollback' || inputs.operation == 'retire')
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     permissions:

@@ -91,7 +91,7 @@ The browser exercises the shipped UI through Gunicorn, validates input, selects 
 
 PostgreSQL holds a reproducible pricing cache. Workload inputs stay in the browser. Each deployed commit gets a schema named `ledger_<40-character-git-sha>` inside its environment's database, with a separate Django migration history and runtime login. A new SHA warms its cache after the first request. Reusing the SHA reuses its cache.
 
-At startup the migration container acquires a PostgreSQL advisory lock, prepares the selected schema, applies the image's migrations, grants runtime access, and exits. Web startup depends on migration success. ALB readiness checks the new schema before routing traffic. Two sibling branches can both contain an incompatible `0002`. CI builds such a pair and verifies their different physical columns coexist. CI also reverses and reapplies the shipped migration in a disposable schema.
+At startup the migration container acquires a PostgreSQL advisory lock, prepares the selected schema, applies the image's migrations, grants runtime access, and exits. Web startup depends on migration success. ALB readiness checks the new schema before routing traffic. Two sibling branches can both contain an incompatible `0002`. CI builds such a pair and verifies their different physical columns coexist. CI also reverses and reapplies the shipped migration in a disposable schema, and fails when any migration operation has no reverse (a `RunPython` without `reverse_code` or a `RunSQL` without `reverse_sql`). Use `migrations.RunPython.noop` or `migrations.RunSQL.noop` when the reverse has nothing to undo.
 
 For a local branch-switch rehearsal, choose a distinct schema per checkout. Schema identifiers start with `ledger_` and contain lowercase letters, digits or underscores.
 
@@ -101,6 +101,8 @@ RELEASE_SCHEMA=ledger_branch_a make up
 RELEASE_SCHEMA=ledger_branch_b make up
 # Check out the original A revision before returning to its schema.
 RELEASE_SCHEMA=ledger_branch_a make up
+# Remove branch B from the database once you no longer need it.
+docker compose -p token-ledger run --rm --no-deps migrate python retire.py ledger_branch_b
 ```
 
 To generate a migration after editing the models, run the following from the repository root with the local database running, then rebuild and run CI.
@@ -112,7 +114,16 @@ docker compose -p token-ledger run --rm --no-deps -v "$PWD/backend:/source" \
 
 **Cloud rollback** uses the manual release workflow, the `rollback` operation, the target environment and its prior full SHA. It reloads the successful digest from SSM and selects the corresponding schema. Existing rows and migration history remain available for the rollback window. No reverse DDL runs against the serving release. ECS can automatically return to a previous healthy deployment when a new one fails to start. A failed post-deployment pricing smoke check flags the release and requires the owner to dispatch a rollback. Inspect the migration and web logs under `/ecs/ledger-<environment>`. [ECS circuit breaker](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-circuit-breaker.html)
 
-Keep the ECR image, schema, runtime login and SSM success record together for every supported rollback target. Retire them deliberately after the rollback window and a verified RDS backup. RDS backups cover database recovery. If future versions introduce authoritative records such as accounts or saved budgets, place those in a shared, versioned data model with expand/backfill/contract migrations before enabling cross-branch writes to them.
+Keep the ECR image, schema, runtime login and SSM success record together for every supported rollback target. After the rollback window and a verified RDS backup, the AWS manual release workflow's `retire` operation takes the environment and full SHA. It refuses serving ECS deployments and the latest healthy marker, runs retirement in a private task, removes the marker and retains the shared ECR tag if the other environment still references it. The current PRIMARY image must contain `retire.py` before using this operation. Coordinate releases across environments when retiring a shared tag: their workflow locks are separate.
+
+Locally and on Railway, `retire.py` runs with the migration credentials already present in the service. It drops the schema with its tables and migration history, drops the `_web` login, then checks `pg_namespace` and `pg_roles` and lists the remaining `ledger_` schemas:
+
+```sh
+docker compose -p token-ledger run --rm --no-deps migrate python retire.py ledger_branch_b
+railway ssh -s web -- python retire.py ledger_<sha>
+```
+
+It refuses the schema its own service is configured to serve, names in `KEEP_SCHEMAS` (comma-separated), and any schema whose runtime login still has a connected session. Railway only switches traffic after the health check passes, so the serving schema is also the last healthy one; keep the previous deployment's schema while you may still redeploy it. Retiring an absent schema succeeds and changes nothing. RDS backups cover database recovery. If future versions introduce authoritative records such as accounts or saved budgets, place those in a shared, versioned data model with expand/backfill/contract migrations before enabling cross-branch writes to them.
 
 ## Hosting the example
 
@@ -134,7 +145,7 @@ AWS is the reference architecture for another project using this stack. `make ci
    | `DJANGO_SECRET_KEY`, `RUNTIME_PASSWORD` | Two independent random secrets |
 3. For a GitHub-linked release, Railway supplies `RAILWAY_GIT_COMMIT_SHA`. For a CLI upload, set `RELEASE_SCHEMA=ledger_<full-tested-commit-sha>` and upload the clean, tested checkout. The root `railway.json` selects the Dockerfile, runs migrations before deployment, starts Gunicorn on the platform port, and checks `/healthz`. Use manual deploys or disable auto-deploy on push to keep releases deliberate. [Railway pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command)
 4. Generate a Railway domain for the web service. Open the catalog, search for a model, add it and confirm the estimate is labeled **Provider prices**. Verify `/healthz` returns 200. The Railway hostname is automatically allowlisted. For a Cloudflare-managed hostname, add a custom domain to Railway, enter the DNS records Railway shows in Cloudflare, and add the hostname to `ALLOWED_HOSTS`. [Railway public networking](https://docs.railway.com/networking/public-networking)
-5. To roll back, restore the previous Railway deployment and its release schema. Retain the old schema and runtime role during the rollback window. Rehearse this once on the demo environment.
+5. To roll back, restore the previous Railway deployment and its release schema. Retain the old schema and runtime role during the rollback window, then remove them with `railway ssh -s web -- python retire.py ledger_<old-sha>`. Rehearse this once on the demo environment.
 
 **For a temporary, fixture-only preview**, run `make up`, then `cloudflared tunnel --url http://127.0.0.1:8000 --http-host-header localhost`. Share the generated HTTPS URL. Stop the tunnel with Ctrl-C. The link needs the local machine and Docker running. Only the web service is exposed. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
 
@@ -147,7 +158,7 @@ The local equivalent is the same web image, Postgres major version, role separat
 When ready to provision AWS:
 
 1. Select the AWS account and region, an existing public Route 53 zone, and two distinct hostnames. Bootstrap with `terraform -chdir=infra/bootstrap init`, review the plan, then apply it. Secure the resulting bootstrap state with restricted access and backup. Application states use the bootstrap bucket with keys `preproduction/terraform.tfstate` and `production/terraform.tfstate`. State contains generated runtime secrets.
-2. Provide an account-approved AWS deployment role per environment. The bootstrap root can create the roles from `github_oidc_provider_arn` and `release_identities`. Supply the exact GitHub repository/environment OIDC subject and an approved permissions policy for each. Scope the policy to that environment's Terraform managed resources, state key, lock table, ECR image publication, SSM release markers, and passing the ECS execution role. Use the repository's actual OIDC subject format. [GitHub OIDC for AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
+2. Provide an account-approved AWS deployment role per environment. The bootstrap root can create the roles from `github_oidc_provider_arn` and `release_identities`. Supply the exact GitHub repository/environment OIDC subject and an approved permissions policy for each. Scope the policy to that environment's Terraform managed resources, state key, lock table, ECR image publication and deletion, SSM release markers (read, write, delete, and read of the other environment's marker for the same SHA), `ecs:RunTask`/`ecs:DescribeTasks` for retirement, and passing the ECS execution role. Use the repository's actual OIDC subject format. [GitHub OIDC for AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
 3. On GitHub, create `preproduction` and `production` Environments. Set `AWS_REGION`, `DEPLOY_ROLE_ARN`, `STATE_BUCKET`, `APP_HOSTNAME`, and `HOSTED_ZONE_ID` in each. Restrict the workflow dispatch branch to the protected default branch. The candidate branch is a separate workflow input. For production, configure an independent environment reviewer when supported by the plan. On plans without that control, use an organizational AWS release approval or restrict the production role to the release owner. [GitHub environment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
 4. Run **Release or roll back** from the default branch. Select `deploy`, the target environment and the reviewed candidate branch or SHA. The candidate CI/build job has read-only GitHub access. The protected release job uses the default branch's tooling, authenticates with OIDC, publishes or reuses the immutable image, locks and applies the environment plan, checks the active ECS revision, then smoke-tests the live API. The first run creates billable AWS resources.
 5. Record the SHA shown in the job summary. The next environment can reuse the same ECR digest. Release jobs serialize per environment. Verify the first preproduction deployment and perform a rollback drill there before relying on cloud recovery.

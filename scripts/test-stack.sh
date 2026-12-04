@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+./scripts/test-release.sh
 export RELEASE_SCHEMA=ledger_local
 project="ledger-ci-$(date +%s)-$$"
 dc=(docker compose -p "$project" -f compose.yaml -f compose.ci.yaml)
