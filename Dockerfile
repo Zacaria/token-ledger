@@ -27,7 +27,7 @@ RUN useradd --system --uid 10001 ledger
 FROM base AS backend-test
 RUN uv sync --frozen --no-install-project
 COPY contracts /contracts
-COPY mock/snapshots /fixtures
+COPY mock/snapshots /mock/snapshots
 USER ledger
 FROM mcr.microsoft.com/playwright:v1.56.1-noble AS browser-test
 WORKDIR /src

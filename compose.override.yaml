@@ -1,0 +1,4 @@
+# Loaded automatically by a plain `docker compose up` (Windows, macOS and Linux).
+services:
+  app:
+    ports: ["127.0.0.1:${PORT:-8000}:8000"]

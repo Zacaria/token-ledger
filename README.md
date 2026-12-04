@@ -4,16 +4,13 @@ A Django and React workbench for comparing LLM inference costs. The comparison o
 
 ## Run locally
 
-Install Docker with Compose v2 and Make. Terraform 1.7.5 is also needed for the full CI command.
+The same command works on Windows, macOS and Linux. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose v2 on Linux), open a terminal in the repository folder and run:
 
 ```sh
-make up       # http://localhost:8000
-make logs     # follow the web service
-make ci       # independent test stack, safe alongside the running app
-make down     # stop local containers and keep the development database
+docker compose up --build    # open http://localhost:8000, Ctrl+C to stop
 ```
 
-Set `PORT=8080 make up` to change the loopback port. Local PostgreSQL data lives in the ignored `.local/postgres/` folder. Development uses six recorded InferIndex quotes from December 2, 2026. Image builds and initial dependency installation need internet access. Application tests run on an internal Docker network with a fixture HTTP server. Only preproduction and production select the real provider.
+`docker compose down` removes the containers and keeps the development database in the `token-ledger_ledger-db` volume. Set the `PORT` variable to change the loopback port. On Linux and macOS, `make up`, `make logs`, `make down` and `make ci` wrap the same commands; `make ci` also needs Terraform 1.7.5 and runs an independent test stack, safe alongside the running app. Development uses six recorded InferIndex quotes from December 2, 2026. Image builds and initial dependency installation need internet access. Application tests run on an internal Docker network with a fixture HTTP server. Only preproduction and production select the real provider.
 
 ## Request path
 
@@ -75,17 +72,44 @@ Publish the Railway HTTPS domain as the API and MCP base URL. Traffic to that do
 | `make test` | Build and type-check the frontend, Ruff, migration drift, Python units, PostgreSQL and HTTP integration, contracts, React component tests, Playwright Chromium on desktop and a mobile viewport |
 | `make infra-check` | Terraform format, locked provider initialization, validation and mocked plans for both environments |
 | `make workflow-check` | GitHub Actions workflow linting in Docker |
-| `make ci` | All three gates using the same entry point as hosted CI |
+| `make ci` | All three gates; the `Linux` job of the hosted CI runs exactly this |
 
 The browser exercises the shipped UI through Gunicorn, validates input, selects a different quote, updates the estimate, and resets the workload. It also checks for horizontal overflow and external browser requests. CI creates a unique Compose project and ephemeral PostgreSQL storage, then removes its containers. Developers can run the web layer interactively with `cd frontend && npm ci && npm run dev` while the Compose API is on port 8000.
 
-## Git flow for five developers
+### Native checks without Docker (Windows or Linux)
 
-1. Branch from `main` for one change, using a short-lived `feat/…` or `fix/…` branch. Include generated Django migrations alongside model changes.
-2. Run `make ci` locally on the final candidate and put the tested SHA and result in the PR. After rebasing or resolving a migration conflict, rerun it. When two migration leaves reach the same branch, reconcile their operations and add a Django merge migration where appropriate.
-3. Have one teammate review and squash-merge. Protect `main` against direct pushes where the repository plan supports it. Rotate the release owner among the five developers.
-4. Use **Manual CI** when a shared runner result is worth the minutes. Both Actions workflows use manual dispatch. Commits, pushes, PR updates and merges trigger zero hosted runs. A manually requested deployment runs CI once for its selected commit.
-5. The release owner normally deploys a reviewed SHA to preproduction and promotes the same SHA to production. Either environment also accepts any reviewed repository branch. The workflow records its resolved SHA and publishes an immutable ECR tag. Rollback uses that environment's previously verified release record.
+The `Windows` CI job runs the same backend, frontend and browser tests natively. To reproduce it, install [uv](https://docs.astral.sh/uv/), Node 22 and PostgreSQL 16 with a `ledger` superuser (password `local-only-ledger`) owning a `ledger` database, then set these variables (PowerShell: `$env:APP_ENV="test"` and so on):
+
+| Variable | Value |
+| --- | --- |
+| `APP_ENV` | `test` |
+| `DJANGO_SECRET_KEY` | `test-only` |
+| `DB_HOST` / `DB_PASSWORD` | `localhost` / `local-only-ledger` |
+| `RELEASE_SCHEMA` | `ledger_tests` (tests) or `ledger_local` (running app) |
+| `PROVIDER_BASE` | `http://127.0.0.1:8081` |
+
+1. Start the fixture provider in its own terminal: `uv run --no-project python mock/server.py`.
+2. In `frontend/`: `npm ci`, `npx prettier --check src tests`, `npm test`, `npm run build`.
+3. In `docs/`: `npm ci`, `npm run build`, then copy `docs/.vitepress/dist` to `frontend/dist/docs`.
+4. In `backend/`: `uv sync --frozen`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run python manage.py makemigrations --check --dry-run`, `uv run python -m unittest discover -s tests -v`.
+5. Browser tests: with `RELEASE_SCHEMA=ledger_local`, run `uv run python migrate.py` and `uv run python manage.py runserver 127.0.0.1:8000` in `backend/`, then `npx playwright install chromium` and `npm run e2e` in `frontend/`.
+
+## Contribuer
+
+L'équipe travaille avec GitHub Copilot, sans connaissance de Git en ligne de commande. Une règle : **on ne modifie jamais `main` directement**. Chaque changement passe par une demande de fusion (pull request).
+
+1. **Décrire le besoin.** Ouvrez une issue (onglet *Issues* › *New issue*) avec ce que vous voulez voir changer. Vous pouvez l'assigner à Copilot, qui prépare lui-même la pull request.
+2. **Ou faire le changement vous-même.** Sur github.com, ouvrez le fichier, cliquez sur le crayon, modifiez, puis *Commit changes…* › *Create a new branch for this commit and start a pull request*. Dans VS Code, demandez à Copilot Chat : « crée une branche, fais le changement et ouvre une pull request ».
+3. **Remplir la pull request.** Le modèle demande trois choses : ce qui change, comment le vérifier, et une case à cocher par point de contrôle.
+4. **Attendre les vérifications.** Deux contrôles automatiques tournent seuls : `Linux` et `Windows` (5 à 15 minutes). Copilot relit aussi la pull request et laisse ses remarques. Une croix rouge ? Ouvrez *Details*, ou demandez à Copilot dans la pull request : « corrige l'échec de la CI ».
+5. **Faire relire.** Un coéquipier approuve (*Files changed* › *Review changes* › *Approve*). Les fichiers de déploiement (`.github/`, `infra/`, `scripts/`, Dockerfile, compose) demandent l'accord de Zacaria.
+6. **Fusionner.** Quand tout est vert et approuvé, cliquez sur *Squash and merge*. La branche est supprimée automatiquement.
+
+Les instructions détaillées pour les agents (structure, commandes, règles) sont dans `.github/copilot-instructions.md`.
+
+### Releases
+
+The release owner deploys a reviewed SHA to preproduction and promotes the same SHA to production with **Release or roll back**. Either environment also accepts any reviewed repository branch. The workflow records its resolved SHA and publishes an immutable ECR tag. Rollback uses that environment's previously verified release record. When two migration leaves reach `main`, reconcile their operations and add a Django merge migration where appropriate.
 
 ## Migrations and branch rollback
 
@@ -105,10 +129,10 @@ RELEASE_SCHEMA=ledger_branch_a make up
 docker compose -p token-ledger run --rm --no-deps migrate python retire.py ledger_branch_b
 ```
 
-To generate a migration after editing the models, run the following from the repository root with the local database running, then rebuild and run CI.
+To generate a migration after editing the models, run `uv run python manage.py makemigrations ledger` in `backend/` with the native variables above. With Docker only, run the following from the repository root (Linux and macOS; on Windows drop the `--user` option and use `${PWD}`), then rebuild and run CI.
 
 ```sh
-docker compose -p token-ledger run --rm --no-deps -v "$PWD/backend:/source" \
+docker compose run --rm --no-deps -v "$PWD/backend:/source" \
   -w /source --user "$(id -u):$(id -g)" migrate /app/.venv/bin/python manage.py makemigrations ledger
 ```
 
