@@ -21,7 +21,9 @@ django.setup()
 from ledger.models import CatalogSearch, PublicBudget, Quote, RequestBudget  # noqa: E402
 from ledger.pricing import COOLDOWN, MODELS, TTL, cached_quote, normalize  # noqa: E402
 
-FIXTURE = json.loads(Path("/fixtures/deepseek-v3.2.json").read_text())
+# Repository root natively; "/" in the backend-test image, which copies both folders there.
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = json.loads((ROOT / "mock/snapshots/deepseek-v3.2.json").read_text())
 MODEL = FIXTURE["model"]["id"]
 
 
@@ -170,7 +172,7 @@ class StackTests(unittest.TestCase):
     def test_contracts_and_http_cache(self):
         from django.conf import settings
 
-        schema = json.loads(Path("/contracts/quote.json").read_text())
+        schema = json.loads((ROOT / "contracts/quote.json").read_text())
         for model in MODELS:
             response = httpx.get(
                 f"{settings.PROVIDER_BASE}/cheapest", params={"model": model, "limit": 1}
@@ -181,7 +183,7 @@ class StackTests(unittest.TestCase):
         response = Client().get("/api/prices")
         self.assertEqual(response.status_code, 200)
         data = response.json()
-        jsonschema.validate(data, json.loads(Path("/contracts/prices.json").read_text()))
+        jsonschema.validate(data, json.loads((ROOT / "contracts/prices.json").read_text()))
         self.assertEqual(
             (len(data["offers"]), data["source"], data["unavailable"]), (3, "fixture", 0)
         )
