@@ -35,7 +35,8 @@ if ENVIRONMENT in {"production", "preproduction"}:
     PROVIDER_BASE = "https://api.inferindex.dev"
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 elif ENVIRONMENT in {"test", "local"}:
-    PROVIDER_BASE = "http://mock:8081"
+    # The fixture server; native runs (Windows/Linux without Docker) use 127.0.0.1:8081.
+    PROVIDER_BASE = os.getenv("PROVIDER_BASE", "http://mock:8081")
 else:
     raise ImproperlyConfigured("Unknown APP_ENV")
 

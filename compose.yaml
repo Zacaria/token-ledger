@@ -1,3 +1,4 @@
+name: token-ledger
 x-config: &config
   RELEASE_SCHEMA: ${RELEASE_SCHEMA:-ledger_local}
   APP_ENV: local

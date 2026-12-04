@@ -1,20 +1,25 @@
-name: Manual CI
+name: CI
+# Runs on every pull request and on main. The "Linux" and "Windows" checks are
+# required by the main branch ruleset, so keep these job names stable.
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      ref:
-        description: Branch, tag or commit to verify
-        required: true
-        default: main
 permissions:
   contents: read
+concurrency:
+  # A new push to the same PR cancels the run it makes obsolete; main runs all finish.
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  verify:
+  linux:
+    name: Linux
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.ref }}
           persist-credentials: false
       - uses: hashicorp/setup-terraform@v3
         with:
@@ -22,3 +27,82 @@ jobs:
           terraform_wrapper: false
       - run: make ci
       - run: git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+
+  windows:
+    # Same backend and browser tests as Linux, run natively without Docker.
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      APP_ENV: test
+      DJANGO_SECRET_KEY: test-only
+      DB_HOST: localhost
+      DB_NAME: ledger
+      DB_USER: ledger
+      DB_PASSWORD: local-only-ledger
+      RELEASE_SCHEMA: ledger_tests
+      PROVIDER_BASE: http://127.0.0.1:8081
+      BASE_URL: http://127.0.0.1:8000
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ikalnytskyi/action-setup-postgres@325155bfd7807b2a21ac9c2c7bb9b9a6eacc44df # v9
+        with:
+          username: ledger
+          password: local-only-ledger
+          database: ledger
+          postgres-version: "16"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          cache-dependency-glob: backend/uv.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            docs/package-lock.json
+      - name: Start the fixture provider
+        run: Start-Process -FilePath uv -ArgumentList 'run','--no-project','python','mock/server.py' -WindowStyle Hidden
+      - name: Frontend checks and build
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install prettier --check src tests
+          npm test -- --testTimeout=20000
+          npm run build
+      - name: Docs build
+        working-directory: docs
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          Copy-Item -Recurse .vitepress/dist ../frontend/dist/docs
+      - name: Backend checks and tests
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run ruff check --no-cache .
+          uv run ruff format --check --no-cache .
+          uv run python manage.py makemigrations --check --dry-run
+          uv run python -m unittest discover -s tests -v
+      - name: Start the app
+        working-directory: backend
+        env:
+          RELEASE_SCHEMA: ledger_local
+        run: |
+          uv run python migrate.py
+          Start-Process -FilePath uv -ArgumentList 'run','python','manage.py','runserver','127.0.0.1:8000','--noreload' -WindowStyle Hidden
+          for ($i = 0; $i -lt 60; $i++) {
+            try { Invoke-WebRequest "$env:BASE_URL/healthz" -UseBasicParsing | Out-Null; exit 0 } catch { Start-Sleep 2 }
+          }
+          throw "The app did not answer /healthz"
+      - name: Browser tests (Playwright)
+        working-directory: frontend
+        run: |
+          npx playwright install chromium
+          npm run e2e

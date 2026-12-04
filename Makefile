@@ -1,11 +1,10 @@
-.PHONY: up down logs ci test infra-check
-LOCAL = docker compose -p token-ledger -f compose.yaml -f compose.local.yaml
+.PHONY: up down logs ci test infra-check workflow-check
 up:
-	$(LOCAL) up --build --wait -d
+	docker compose up --build --wait -d
 down:
-	$(LOCAL) down
+	docker compose down
 logs:
-	$(LOCAL) logs -f app
+	docker compose logs -f app
 test:
 	./scripts/test-stack.sh
 infra-check:
