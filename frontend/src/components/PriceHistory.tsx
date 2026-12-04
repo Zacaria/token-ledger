@@ -3,28 +3,46 @@ import { Activity } from "lucide-react"
 import { money, type Offer, type Workload } from "../lib/estimate"
 import { historyCosts, historyLabel, type HistoryPoint } from "../lib/history"
 
+// One request per model for the whole page, shared by every mount.
+const loads = new Map<string, Promise<HistoryPoint[]>>()
+
+async function fetchHistory(id: string): Promise<HistoryPoint[]> {
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch(`/api/prices/history?model=${encodeURIComponent(id)}`)
+    if (r.status === 429 && attempt < 2) {
+      const wait = Math.min(Number(r.headers?.get("Retry-After")) || 5, 60)
+      await new Promise((done) => setTimeout(done, wait * 1000))
+      continue
+    }
+    if (!r.ok) throw Error()
+    return (await r.json()).models[0].points
+  }
+}
+
+function loadHistory(id: string) {
+  let load = loads.get(id)
+  if (!load) {
+    load = fetchHistory(id)
+    loads.set(id, load)
+    load.catch(() => loads.delete(id))
+  }
+  return load
+}
+
 export function PriceHistory({ offer, work }: { offer: Offer; work: Workload }) {
-  const [cache, setCache] = useState<Record<string, HistoryPoint[]>>({})
-  const [failed, setFailed] = useState<Record<string, boolean>>({})
+  const [state, setState] = useState<{ id: string; points?: HistoryPoint[]; failed?: boolean }>()
   useEffect(() => {
-    if (cache[offer.id] || failed[offer.id]) return
     let live = true
-    fetch(`/api/prices/history?model=${encodeURIComponent(offer.id)}`)
-      .then((r) => {
-        if (!r.ok) throw Error()
-        return r.json()
-      })
-      .then((data) => {
-        if (live) setCache((prev) => ({ ...prev, [offer.id]: data.models[0].points }))
-      })
-      .catch(() => {
-        if (live) setFailed((prev) => ({ ...prev, [offer.id]: true }))
-      })
+    loadHistory(offer.id).then(
+      (points) => live && setState({ id: offer.id, points }),
+      () => live && setState({ id: offer.id, failed: true }),
+    )
     return () => {
       live = false
     }
-  }, [offer.id, cache, failed])
-  const points = historyCosts(cache[offer.id] ?? [], offer, work)
+  }, [offer.id])
+  const current = state?.id === offer.id ? state : undefined
+  const points = historyCosts(current?.points ?? [], offer, work)
   const costs = points.map((p) => p.cost)
   const valid = costs.every((x): x is number => x !== null)
   const min = valid && costs.length ? Math.min(...costs) : 0
@@ -46,9 +64,9 @@ export function PriceHistory({ offer, work }: { offer: Offer; work: Workload }) 
         <h2 id="history-heading">Price history</h2>
       </div>
       <p className="sub">
-        {failed[offer.id]
+        {current?.failed
           ? "History unavailable"
-          : !cache[offer.id]
+          : !current
             ? "Loading history…"
             : historyLabel(points)}
       </p>

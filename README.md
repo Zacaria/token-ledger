@@ -57,7 +57,7 @@ The versioned API, web UI API aliases and MCP share fixed-window limits. All Gun
 
 | Web service variable | Default | Scope |
 | --- | ---: | --- |
-| `PUBLIC_PEER_PER_MINUTE` | 30 | Immediate connection IP. Visitors behind the same reverse proxy can share this allowance. |
+| `PUBLIC_PEER_PER_MINUTE` | 30 (120 with `APP_ENV=test`, where the browser suite runs from one address) | Immediate connection IP. Visitors behind the same reverse proxy can share this allowance. |
 | `PUBLIC_TOTAL_PER_MINUTE` | 120 | All public clients in the release |
 | `PUBLIC_TOTAL_PER_DAY` | 2,500 | All public clients in the release |
 

@@ -65,6 +65,9 @@ DATABASES["shared"] = {
 DATABASE_ROUTERS = ["ledger.routers.SharedRouter"]
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-PUBLIC_PEER_PER_MINUTE = int(os.getenv("PUBLIC_PEER_PER_MINUTE", "30"))
+# The browser suite loads every page from one address, so tests allow more per peer.
+PUBLIC_PEER_PER_MINUTE = int(
+    os.getenv("PUBLIC_PEER_PER_MINUTE", "120" if ENVIRONMENT == "test" else "30")
+)
 PUBLIC_TOTAL_PER_MINUTE = int(os.getenv("PUBLIC_TOTAL_PER_MINUTE", "120"))
 PUBLIC_TOTAL_PER_DAY = int(os.getenv("PUBLIC_TOTAL_PER_DAY", "2500"))
