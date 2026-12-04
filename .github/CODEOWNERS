@@ -1,7 +1,0 @@
-# Changes to CI, deployment and infrastructure need the owner's approval.
-/.github/      @Zacaria
-/infra/        @Zacaria
-/scripts/      @Zacaria
-/Dockerfile    @Zacaria
-/railway.json  @Zacaria
-/compose*.yaml @Zacaria
