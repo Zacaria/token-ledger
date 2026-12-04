@@ -78,8 +78,11 @@ def seed_history(model_id, today):
     latest = points.filter(model_id=model_id, day=today).first()
     if latest is None:
         return
-    # No lock is held during the upstream request; duplicate attempts are harmless.
-    _seeded.add(model_id)
+    # Claim the attempt atomically without holding the lock across the network call.
+    with _lock:
+        if model_id in _seeded:
+            return
+        _seeded.add(model_id)
     try:
         payload = provider_get(
             "history",

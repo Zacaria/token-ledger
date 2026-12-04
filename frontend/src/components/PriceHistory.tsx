@@ -41,7 +41,7 @@ export function PriceHistory({ offer, work }: { offer: Offer; work: Workload }) 
     <section className="history" aria-labelledby="history-heading">
       <div className="section-head">
         <div className="section-icon">
-          <Activity />
+          <Activity aria-hidden="true" />
         </div>
         <h2 id="history-heading">Price history</h2>
       </div>

@@ -49,7 +49,7 @@ curl 'http://localhost:8000/api/v1/prices/history?model=deepseek/deepseek-v3.2'
 
 Search first to discover a model ID. The prices endpoint returns the cheapest quoted provider for that model, or the starter comparison when called without a model. Each offer includes input, cached-input and output rates in USD per million tokens, its check time and a stale flag. The versioned GET routes support cross-origin browser reads.
 
-For an MCP client, choose **Streamable HTTP** and enter `http://localhost:8000/mcp` locally or `https://<railway-domain>/mcp` after deployment. The read-only tools are `search_models` (optional string `search`) , `get_prices` and `get_price_history` (both optional string `model`). They use the same pricing service and PostgreSQL caches as the web UI. The server returns JSON over HTTP with no persistent session or background polling.
+For an MCP client, choose **Streamable HTTP** and enter `http://localhost:8000/mcp` locally or `https://<railway-domain>/mcp` after deployment. The read-only tools are `search_models` (optional string `search`), `get_prices` and `get_price_history` (both optional string `model`). They use the same pricing service and PostgreSQL caches as the web UI. The server returns JSON over HTTP with no persistent session or background polling.
 
 ### Request limits
 

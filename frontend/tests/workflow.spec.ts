@@ -13,7 +13,7 @@ test("compare a quote, edit and validate usage, then reset", async ({ page, base
   await expect(panel.locator(".price")).toContainText("$21.30")
   expect(reads).toBe(1)
   const history = page.getByRole("region", { name: "Price history" })
-  await expect(history.getByRole("img")).toBeVisible()
+  await expect(history.getByRole("img", { name: /Monthly workload cost/ })).toBeVisible()
   await expect(history.locator(".sub")).toContainText(/(?:−|\+)\d+% since/)
   const cached = page.getByLabel("Cached input (%)")
   await cached.fill("50")
