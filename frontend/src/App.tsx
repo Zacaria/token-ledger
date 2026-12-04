@@ -3,6 +3,9 @@ import { motion, useReducedMotion } from "motion/react"
 import {
   Activity,
   ArrowUpRight,
+  BookOpen,
+  Braces,
+  Plug,
   ChartNoAxesColumn,
   X,
   CircleDollarSign,
@@ -72,6 +75,20 @@ export default function App() {
           <SlidersHorizontal size={15} />
           Estimator
         </a>
+        <nav className="resource-nav" aria-label="Resources">
+          <a href="/docs/" className="navlink">
+            <BookOpen size={15} />
+            Docs
+          </a>
+          <a href="/docs/swagger.html" className="navlink">
+            <Braces size={15} />
+            Swagger
+          </a>
+          <a href="/docs/mcp-inspector.html" className="navlink">
+            <Plug size={15} />
+            MCP inspector
+          </a>
+        </nav>
         <a href="https://inferindex.dev/api" className="source">
           Data source <ArrowUpRight size={14} />
         </a>

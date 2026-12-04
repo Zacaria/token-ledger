@@ -27,6 +27,10 @@ url = "https://token-ledger.havesomecode.io/mcp"
 
 Then ask: « Compare DeepSeek V3.2 and Qwen3 Coder input and output prices. »
 
+## Try it in your browser
+
+Explore the tools with the [browser MCP inspector](https://token-ledger.havesomecode.io/docs/mcp-inspector.html).
+
 ## Tools
 
 ### `search_models`
