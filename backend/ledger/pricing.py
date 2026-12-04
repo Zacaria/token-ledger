@@ -71,10 +71,15 @@ def cached_quote(model_id, name=None):
             row.save()
     if row.offer is None:
         return None
-    return {
+    result = {
         **row.offer,
         "cache_read": row.offer.get("cache_read"),
         "id": model_id,
         "name": MODELS.get(model_id, name or model_id),
         "stale": bool(expired or row.offer["stale"]),
     }
+    if not result["stale"]:
+        from shared.history import record_daily
+
+        record_daily(model_id, result)
+    return result

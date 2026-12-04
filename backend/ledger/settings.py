@@ -9,7 +9,7 @@ WEB_ROOT = Path(os.getenv("WEB_ROOT", BASE_DIR.parent / "frontend/dist"))
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,app,testserver").split(",")
 ROOT_URLCONF = "ledger.urls"
-INSTALLED_APPS = ["ledger"]
+INSTALLED_APPS = ["ledger", "shared"]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "ledger.health.target_health",
@@ -29,6 +29,9 @@ if railway_domain := os.getenv("RAILWAY_PUBLIC_DOMAIN"):
     ALLOWED_HOSTS.append(railway_domain)
 if not re.fullmatch(r"ledger_[a-z0-9_]{1,48}", SCHEMA):
     raise ImproperlyConfigured("Invalid release schema")
+SHARED_SCHEMA = os.getenv("SHARED_SCHEMA", "ledger_shared")
+if not re.fullmatch(r"ledger_[a-z0-9_]{1,48}", SHARED_SCHEMA) or SHARED_SCHEMA == SCHEMA:
+    raise ImproperlyConfigured("Invalid shared schema")
 if ENVIRONMENT in {"production", "preproduction"}:
     if not re.fullmatch(r"ledger_[a-f0-9]{40}", SCHEMA):
         raise ImproperlyConfigured("Deployed schemas require an immutable release SHA")
@@ -55,8 +58,16 @@ DATABASES = {
         },
     }
 }
+DATABASES["shared"] = {
+    **DATABASES["default"],
+    "OPTIONS": {**DATABASES["default"]["OPTIONS"], "options": f"-c search_path={SHARED_SCHEMA}"},
+}
+DATABASE_ROUTERS = ["ledger.routers.SharedRouter"]
 USE_TZ = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-PUBLIC_PEER_PER_MINUTE = int(os.getenv("PUBLIC_PEER_PER_MINUTE", "30"))
+# The browser suite loads every page from one address, so tests allow more per peer.
+PUBLIC_PEER_PER_MINUTE = int(
+    os.getenv("PUBLIC_PEER_PER_MINUTE", "120" if ENVIRONMENT == "test" else "30")
+)
 PUBLIC_TOTAL_PER_MINUTE = int(os.getenv("PUBLIC_TOTAL_PER_MINUTE", "120"))
 PUBLIC_TOTAL_PER_DAY = int(os.getenv("PUBLIC_TOTAL_PER_DAY", "2500"))

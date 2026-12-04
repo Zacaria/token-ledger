@@ -66,8 +66,57 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Prices" }
+  /api/v1/prices/history:
+    get:
+      summary: Get daily price history
+      description: Up to 400 days for a catalog model, or the starter models if omitted. The first request may seed history upstream.
+      operationId: getPriceHistory
+      parameters:
+        - name: model
+          in: query
+          required: false
+          schema: { type: string, maxLength: 255 }
+          example: deepseek/deepseek-v3.2
+      responses:
+        "200":
+          description: Daily points and first-to-last change
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PriceHistory" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Limited" }
 components:
   schemas:
+    PriceHistory:
+      type: object
+      required: [models]
+      properties:
+        models:
+          type: array
+          items:
+            type: object
+            required: [id, name, points, change]
+            properties:
+              id: { type: string }
+              name: { type: string }
+              points:
+                type: array
+                items:
+                  type: object
+                  required: [day, provider, input, cache_read, output]
+                  properties:
+                    day: { type: string, format: date }
+                    provider: { type: string }
+                    input: { type: number, minimum: 0 }
+                    cache_read: { type: [number, "null"], minimum: 0 }
+                    output: { type: number, minimum: 0 }
+              change:
+                type: [object, "null"]
+                required: [since, input_pct, output_pct]
+                properties:
+                  since: { type: string, format: date }
+                  input_pct: { type: [number, "null"] }
+                  output_pct: { type: [number, "null"] }
     ModelSearch:
       type: object
       required: [count, models]

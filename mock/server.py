@@ -23,6 +23,12 @@ class Handler(BaseHTTPRequestHandler):
                 if term in (key + " " + value["model"]["name"]).casefold()
             ]
             body = json.dumps({"count": len(rows), "models": rows[:50]}).encode()
+        elif url.path == "/history" and query.get("model", [""])[0] in OFFERS:
+            model = query["model"][0]
+            history_file = Path(__file__).parent / "history" / "deepseek-v3.2.json"
+            history = json.loads(history_file.read_text()) if model == "deepseek/deepseek-v3.2" else []
+            body = json.dumps({"model": OFFERS[model]["model"], "days": 90,
+                               "granularity": "day", "history": history}).encode()
         elif (
             url.path == "/cheapest"
             and query.get("limit") == ["1"]

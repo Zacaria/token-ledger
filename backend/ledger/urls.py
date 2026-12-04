@@ -5,7 +5,7 @@ from django.views.decorators.http import require_safe
 
 from .mcp import mcp
 from .provider import BudgetExceeded
-from .reads import read_models, read_prices
+from .reads import read_history, read_models, read_prices
 
 
 @require_safe
@@ -31,6 +31,11 @@ def prices(request):
 
 
 @require_safe
+def history(request):
+    return public_read(read_history, request.GET.get("model"))
+
+
+@require_safe
 def catalog(request):
     return public_read(read_models, request.GET.get("search", ""))
 
@@ -43,6 +48,7 @@ def api_index(request):
             "version": "1",
             "models": "/api/v1/models",
             "prices": "/api/v1/prices",
+            "history": "/api/v1/prices/history",
             "mcp": "/mcp",
             "docs": "/docs/",
             "openapi": "/docs/openapi.yaml",
@@ -51,6 +57,7 @@ def api_index(request):
                 "search": "/api/v1/models?search=deepseek",
                 "model_quote": "/api/v1/prices?model=deepseek/deepseek-v3.2",
                 "starter_quotes": "/api/v1/prices",
+                "history": "/api/v1/prices/history?model=deepseek/deepseek-v3.2",
             },
             "fields": {
                 "input": "Regular input price",
@@ -58,7 +65,7 @@ def api_index(request):
                 "output": "Output price",
                 "stale": "Last available quote or upstream marked stale",
             },
-            "mcp_transport": "Streamable HTTP, tools: search_models, get_prices",
+            "mcp_transport": "Streamable HTTP, tools: search_models, get_prices, get_price_history",
             "limits": {
                 "per_connection_address_per_minute": settings.PUBLIC_PEER_PER_MINUTE,
                 "per_release_per_minute": settings.PUBLIC_TOTAL_PER_MINUTE,
@@ -73,8 +80,10 @@ urlpatterns = [
     path("", index),
     path("api/models", catalog),
     path("api/prices", prices),
+    path("api/prices/history", history),
     path("api/v1", api_index),
     path("api/v1/models", catalog),
     path("api/v1/prices", prices),
+    path("api/v1/prices/history", history),
     path("mcp", mcp),
 ]

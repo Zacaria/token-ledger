@@ -79,6 +79,12 @@ class RetireTests(unittest.TestCase):
         target = "ledger_" + "c" * 40
         self.migrate(target)
         self.assertEqual(command("retire.py", "public").returncode, 2)
+        result = command("retire.py", "ledger_shared")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("shared data", result.stderr)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1 FROM pg_namespace WHERE nspname = %s", ["ledger_shared"])
+            self.assertTrue(cursor.fetchone())
         for kwargs in ({"schema": target}, {"KEEP_SCHEMAS": target}):
             result = command("retire.py", target, **kwargs)
             self.assertNotEqual(result.returncode, 0)

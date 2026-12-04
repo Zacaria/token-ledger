@@ -22,13 +22,14 @@ Browser → React + shadcn/ui + Motion
 
 One immutable image contains the Vite build and Django API. WhiteNoise serves local assets and fonts. Separate migration and web processes use the same image in Compose and ECS. The migration process owns DDL. Each web login gets DML access within its release schema.
 
-InferIndex's **data API** is keyless and documents 20 anonymous requests per minute. The model picker filters complete catalog results locally. When the initial catalog is truncated, typing pauses for 400 ms before requesting a more specific search. Selected models stay available in the picker. Save and Load keep the selection on the current device. PostgreSQL caches each normalized search for 24 hours. The provider returns up to 50 matches per search, with a total count so users can narrow broad queries. Adding a model requests its quote and caches it for six hours. All workers share a budget of 16 outbound requests in a rolling minute per release schema. PostgreSQL row locks coalesce concurrent refreshes. An upstream failure starts a 15-minute cooldown per model, serves a marked stale quote when possible, and returns 503 when all quotes are unavailable. A partially available market still works. Editing a workload or switching between models already in the comparison causes zero provider requests. [InferIndex API](https://inferindex.dev/api)
+InferIndex's **data API** is keyless and documents 20 anonymous requests per minute. The model picker filters complete catalog results locally. When the initial catalog is truncated, typing pauses for 400 ms before requesting a more specific search. Selected models stay available in the picker. Save and Load keep the selection on the current device. PostgreSQL caches each normalized search for 24 hours. The provider returns up to 50 matches per search, with a total count so users can narrow broad queries. Adding a model requests its quote and caches it for six hours. All workers share a budget of 16 outbound requests in a rolling minute per release schema. The first history request for a model may make one upstream call to seed history and uses that same budget. PostgreSQL row locks coalesce concurrent refreshes. An upstream failure starts a 15-minute cooldown per model, serves a marked stale quote when possible, and returns 503 when all quotes are unavailable. A partially available market still works. Editing a workload or switching between models already in the comparison causes zero provider requests. [InferIndex API](https://inferindex.dev/api)
 
 | Endpoint | Purpose |
 | --- | --- |
 | `/` | Estimator and same-origin assets |
 | `GET /api/models?search=…` | Search model IDs and names. The local fixture catalog contains six models. |
 | `GET /api/prices?model=…` | Fetch the chosen catalog model’s quote. On first load the UI calls `GET /api/prices` once for the three starter quotes. |
+| `GET /api/prices/history?model=…` | Daily price history for the selected model, or the starter models when omitted. |
 | `GET /healthz` | Check the selected PostgreSQL schema and quote table for readiness |
 
 The consumer schemas live in `contracts/`. The upstream fixture server implements the same query parameters as InferIndex. A maintainer can refresh a recording deliberately with one request per tracked model, review the changed shape and update price-dependent workflow assertions together. Fixture tests verify the recorded contract. The release smoke check exercises the live integration.
@@ -43,11 +44,12 @@ Production: https://token-ledger.havesomecode.io. User documentation lives in `d
 curl 'http://localhost:8000/api/v1/models?search=deepseek'
 curl 'http://localhost:8000/api/v1/prices?model=deepseek/deepseek-v3.2'
 curl 'http://localhost:8000/api/v1/prices'
+curl 'http://localhost:8000/api/v1/prices/history?model=deepseek/deepseek-v3.2'
 ```
 
 Search first to discover a model ID. The prices endpoint returns the cheapest quoted provider for that model, or the starter comparison when called without a model. Each offer includes input, cached-input and output rates in USD per million tokens, its check time and a stale flag. The versioned GET routes support cross-origin browser reads.
 
-For an MCP client, choose **Streamable HTTP** and enter `http://localhost:8000/mcp` locally or `https://<railway-domain>/mcp` after deployment. The read-only tools are `search_models` (optional string `search`) and `get_prices` (optional string `model`). Both use the same pricing service and PostgreSQL caches as the web UI. The server returns JSON over HTTP with no persistent session or background polling.
+For an MCP client, choose **Streamable HTTP** and enter `http://localhost:8000/mcp` locally or `https://<railway-domain>/mcp` after deployment. The read-only tools are `search_models` (optional string `search`), `get_prices` and `get_price_history` (both optional string `model`). They use the same pricing service and PostgreSQL caches as the web UI. The server returns JSON over HTTP with no persistent session or background polling.
 
 ### Request limits
 
@@ -55,7 +57,7 @@ The versioned API, web UI API aliases and MCP share fixed-window limits. All Gun
 
 | Web service variable | Default | Scope |
 | --- | ---: | --- |
-| `PUBLIC_PEER_PER_MINUTE` | 30 | Immediate connection IP. Visitors behind the same reverse proxy can share this allowance. |
+| `PUBLIC_PEER_PER_MINUTE` | 30 (120 with `APP_ENV=test`, where the browser suite runs from one address) | Immediate connection IP. Visitors behind the same reverse proxy can share this allowance. |
 | `PUBLIC_TOTAL_PER_MINUTE` | 120 | All public clients in the release |
 | `PUBLIC_TOTAL_PER_DAY` | 2,500 | All public clients in the release |
 
@@ -116,6 +118,14 @@ PostgreSQL holds a reproducible pricing cache. Workload inputs stay in the brows
 
 At startup the migration container acquires a PostgreSQL advisory lock, prepares the selected schema, applies the image's migrations, grants runtime access, and exits. Web startup depends on migration success. ALB readiness checks the new schema before routing traffic. Two sibling branches can both contain an incompatible `0002`. CI builds such a pair and verifies their different physical columns coexist. CI also reverses and reapplies the shipped migration in a disposable schema, and fails when any migration operation has no reverse (a `RunPython` without `reverse_code` or a `RunSQL` without `reverse_sql`). Use `migrations.RunPython.noop` or `migrations.RunSQL.noop` when the reverse has nothing to undo.
 
+### Shared data (`ledger_shared`)
+
+Price history lives in a shared schema owned by no release. It has one linear Django migration history, migrated forward only. Never retire or drop it, and never run `migrate shared zero`. The `ledger_shared_rw` NOLOGIN group grants release web roles DML and sequence usage, not schema CREATE; retiring a release role does not retire shared data. Two branches adding shared migrations must rebase into a single linear sequence before release; do not make shared merge migrations.
+
+1. **Add (expand):** N+1 ships only additive migrations (new table, nullable column or column with `db_default`, index). Its code writes old and new columns and reads new-or-old. N continues reading and writing.
+2. **Copy (backfill):** N+2 ships a `RunPython` with `reverse_code=migrations.RunPython.noop`, copying old to new where missing; it may make the old column nullable. Its code stops reading and writing the old column. From here rollback targets must be N+1 or later.
+3. **Remove (contract):** N+3 drops the old column only when no serving release or retained rollback target references it; retire older releases first. Declare module-level `CONTRACT = "<why it is safe>"`.
+
 For a local branch-switch rehearsal, choose a distinct schema per checkout. Schema identifiers start with `ledger_` and contain lowercase letters, digits or underscores.
 
 ```sh
@@ -146,7 +156,7 @@ docker compose -p token-ledger run --rm --no-deps migrate python retire.py ledge
 railway ssh -s web -- python retire.py ledger_<sha>
 ```
 
-It refuses the schema its own service is configured to serve, names in `KEEP_SCHEMAS` (comma-separated), and any schema whose runtime login still has a connected session. Railway only switches traffic after the health check passes, so the serving schema is also the last healthy one; keep the previous deployment's schema while you may still redeploy it. Retiring an absent schema succeeds and changes nothing. RDS backups cover database recovery. If future versions introduce authoritative records such as accounts or saved budgets, place those in a shared, versioned data model with expand/backfill/contract migrations before enabling cross-branch writes to them.
+It refuses the shared schema (`SHARED_SCHEMA`, `ledger_shared` by default), the schema its own service is configured to serve, names in `KEEP_SCHEMAS` (comma-separated), and any schema whose runtime login still has a connected session. Railway only switches traffic after the health check passes, so the serving schema is also the last healthy one; keep the previous deployment's schema while you may still redeploy it. Retiring an absent schema succeeds and changes nothing. RDS backups cover database recovery. Data that must outlive a release belongs in `ledger_shared` (see above).
 
 ## Hosting the example
 

@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   SquareTerminal,
 } from "lucide-react"
+import { PriceHistory } from "./components/PriceHistory"
 import { CatalogPicker } from "./components/CatalogPicker"
 import { WorkloadForm } from "./components/WorkloadForm"
 import { BrandMark } from "./components/BrandMark"
@@ -182,6 +183,7 @@ export default function App() {
                 ))}
               </div>
             </section>
+            <PriceHistory offer={active} work={work} />
             <div className="workspace">
               <section aria-labelledby="market-heading">
                 <div className="section-head">

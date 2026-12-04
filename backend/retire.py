@@ -22,6 +22,8 @@ def refuse(reason):
     sys.exit(1)
 
 
+if target == settings.SHARED_SCHEMA:
+    refuse("it holds shared data that outlives every release")
 if target == settings.SCHEMA:
     refuse("this process is configured to serve it")
 if target in {name.strip() for name in os.getenv("KEEP_SCHEMAS", "").split(",")}:

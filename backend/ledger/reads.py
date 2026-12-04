@@ -1,4 +1,10 @@
+from datetime import timedelta
+
 from django.conf import settings
+from django.utils import timezone
+
+from shared.history import seed_history
+from shared.models import PricePoint
 
 from .catalog import known_model, search_catalog
 from .pricing import MODELS, cached_quote
@@ -37,3 +43,45 @@ def read_prices(model=None):
         "unavailable": len(models) - len(offers),
         "source": "live" if settings.ENVIRONMENT in {"production", "preproduction"} else "fixture",
     }, 200 if offers else 503
+
+
+def read_history(model=None):
+    models = MODELS
+    if model is not None:
+        name = MODELS.get(model) or (known_model(model) if len(model) <= 255 else None)
+        if not name:
+            return {"error": "Choose a model from the catalog."}, 404
+        models = {model: name}
+    result = []
+    since = timezone.now().date() - timedelta(days=399)
+    for model_id, name in models.items():
+        seed_history(model_id, timezone.now().date())
+        rows = list(
+            PricePoint.objects.using("shared")
+            .filter(model_id=model_id, day__gte=since, day__lte=timezone.now().date())
+            .order_by("day")
+        )
+        points = [
+            {
+                "day": row.day.isoformat(),
+                "provider": row.provider,
+                "input": row.input,
+                "cache_read": row.cache_read,
+                "output": row.output,
+            }
+            for row in rows
+        ]
+        change = None
+        if len(points) >= 2:
+            first, last = points[0], points[-1]
+            change = {
+                "since": first["day"],
+                **{
+                    f"{key}_pct": round((last[key] / first[key] - 1) * 100, 1)
+                    if first[key]
+                    else None
+                    for key in ("input", "output")
+                },
+            }
+        result.append({"id": model_id, "name": name, "points": points, "change": change})
+    return {"models": result}, 200
