@@ -1,0 +1,45 @@
+/* Phones: the Inspector is laid out for desktops (side panel + resizable panes).
+   Stack its panels in one scrolling column instead. */
+@media (max-width: 767px) {
+  #root > .h-screen {
+    height: auto;
+    min-height: 100vh;
+  }
+  #root > .h-screen > .flex-1 {
+    flex-direction: column;
+  }
+  #root > .h-screen > .flex-1 > .relative:first-child {
+    width: auto !important;
+    max-width: none !important;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  #root > .h-screen > .flex-1 > .relative:first-child .h-full {
+    height: auto;
+  }
+  #root [style*="col-resize"],
+  #root .cursor-row-resize {
+    display: none;
+  }
+  #root > .h-screen > .flex-1 > .flex-1,
+  #root > .h-screen > .flex-1 > .flex-1 > .overflow-auto {
+    overflow: visible;
+  }
+  #root [role="tablist"] {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    height: auto;
+    max-width: 100%;
+  }
+  #root [role="tabpanel"] .grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #root .border-t[style*="height"] {
+    height: auto !important;
+  }
+  #root .border-t[style*="height"] .h-full {
+    height: auto;
+    flex-direction: column;
+  }
+}

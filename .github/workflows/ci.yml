@@ -82,6 +82,8 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
           Copy-Item -Recurse .vitepress/dist ../frontend/dist/docs
+      - name: MCP Inspector client
+        run: node inspector/build.mjs frontend/dist/inspector
       - name: Backend checks and tests
         working-directory: backend
         run: |

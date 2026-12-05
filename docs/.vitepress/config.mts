@@ -8,7 +8,7 @@ export default defineConfig({
     nav: [
       { text: "App", link: "https://token-ledger.havesomecode.io/" },
       { text: "Swagger", link: "https://token-ledger.havesomecode.io/docs/swagger.html" },
-      { text: "MCP inspector", link: "https://token-ledger.havesomecode.io/docs/mcp-inspector.html" },
+      { text: "MCP inspector", link: "https://token-ledger.havesomecode.io/inspector/" },
     ],
     sidebar: [
       { text: "Start", link: "/" },
