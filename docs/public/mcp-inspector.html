@@ -56,13 +56,18 @@
       for (const button of document.querySelectorAll('[data-copy]')) {
         button.addEventListener('click', async () => {
           const code = button.previousElementSibling;
+          let copied = false;
           try {
             await navigator.clipboard.writeText(code.textContent);
-            button.textContent = 'Copied';
-            setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+            copied = true;
           } catch {
+            // No async clipboard outside secure contexts: copy the selected command instead.
             getSelection().selectAllChildren(code);
+            copied = document.execCommand('copy');
           }
+          if (!copied) return;
+          button.textContent = 'Copied';
+          setTimeout(() => { button.textContent = 'Copy'; }, 2000);
         });
       }
     </script>
