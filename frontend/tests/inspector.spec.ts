@@ -1,24 +1,22 @@
 import { test, expect } from "@playwright/test"
 
-const webCommand =
-  "npx -y @modelcontextprotocol/inspector --server-url https://token-ledger.havesomecode.io/mcp --transport http"
-
-test("the MCP inspector link gives the command for the official Inspector", async ({
+test("the MCP inspector link opens the official Inspector connected to /mcp", async ({
   page,
-  context,
   baseURL,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL })
+  const origin = new URL(baseURL!).origin
   const external: string[] = []
   page.on("request", (request) => {
-    if (new URL(request.url()).origin !== new URL(baseURL!).origin) external.push(request.url())
+    const url = new URL(request.url())
+    // The Inspector also asks its local proxy (port 6277) for defaults; no proxy is hosted.
+    if (url.origin !== origin && url.port !== "6277") external.push(request.url())
   })
   await page.goto("/")
   const header = page.locator("header.mast")
   for (const [name, href] of [
     ["Docs", "/docs/"],
     ["Swagger", "/docs/swagger.html"],
-    ["MCP inspector", "/docs/mcp-inspector.html"],
+    ["MCP inspector", "/inspector/"],
   ]) {
     const link = header.getByRole("link", { name, exact: true })
     await expect(link).toBeVisible()
@@ -29,30 +27,21 @@ test("the MCP inspector link gives the command for the official Inspector", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await header.getByRole("link", { name: "MCP inspector" }).click()
 
-  await expect(page.getByRole("heading", { name: "MCP inspector" })).toBeVisible()
-  const command = page.locator(".command").first()
-  await expect(command.locator("code")).toHaveText(webCommand)
-  await command.getByRole("button", { name: "Copy" }).click()
-  await expect(command.getByRole("button", { name: "Copied" })).toBeVisible()
-  // The CI stack serves plain http on a non-local host, where the async clipboard does not exist.
-  if (await page.evaluate(() => isSecureContext))
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(webCommand)
-  await expect(command.getByRole("button", { name: "Copy" })).toBeVisible({ timeout: 4000 })
+  await expect(page).toHaveTitle("MCP Inspector · Token Ledger")
+  await expect(page.locator("#transport-type-select")).toHaveText("Streamable HTTP")
+  await expect(page.locator("#sse-url-input")).toHaveValue(`${origin}/mcp`)
+  await expect(page.locator("#connection-type-select")).toHaveText("Direct")
 
-  const screenshot = page.getByRole("img", {
-    name: /official MCP Inspector connected to Token Ledger/,
-  })
-  await expect(screenshot).toBeVisible()
-  expect(
-    await screenshot.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
-  ).toBe(true)
-  await expect(page.locator(".command").nth(1).locator("code")).toContainText(
-    "--cli https://token-ledger.havesomecode.io/mcp",
-  )
-  await expect(page.getByRole("link", { name: "MCP Inspector documentation" })).toHaveAttribute(
-    "href",
-    "https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector",
-  )
+  await page.getByRole("button", { name: "Connect" }).click()
+  await expect(page.getByText("Connected", { exact: true })).toBeVisible()
+  await page.getByRole("tab", { name: "Tools" }).click()
+  await page.getByRole("button", { name: "List Tools" }).click()
+  await page.getByText("search_models", { exact: true }).click()
+  await page.locator("#search").fill("deepseek v3.2")
+  await page.getByRole("button", { name: "Run Tool" }).click()
+  await expect(page.getByText("Tool Result: Success")).toBeVisible()
+  await expect(page.getByText('"deepseek/deepseek-v3.2"').first()).toBeVisible()
+
   expect(external).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
