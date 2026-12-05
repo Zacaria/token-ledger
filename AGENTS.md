@@ -13,19 +13,21 @@ API (`/api/v1/…`), an MCP endpoint (`/mcp`) and the VitePress docs (`/docs/`).
 
 | Path | Contents |
 | --- | --- |
-| `backend/ledger/` | Django app: `pricing.py` (quotes, cache), `provider.py` (InferIndex client), `reads.py` (HTTP views), `mcp.py`, `limits.py` (rate limits), `models.py`, `migrations/` |
-| `backend/tests/test_stack.py` | Python tests (need PostgreSQL and the fixture server) |
+| `backend/ledger/` | Django app: `pricing.py` (quotes, cache), `catalog.py` (model search), `provider.py` (InferIndex client), `reads.py` (reads shared by HTTP and MCP), `urls.py` (routes, views), `mcp.py`, `limits.py` (rate limits), `models.py`, `migrations/` |
+| `backend/shared/` | Data kept across releases: price history, share links |
+| `backend/migrate.py`, `backend/retire.py` | Prepare a release schema; drop an old one |
+| `backend/tests/` | Python tests (need PostgreSQL and the fixture server) |
 | `frontend/src/` | React UI; `frontend/tests/*.test.tsx` (Vitest) and `*.spec.ts` (Playwright) |
 | `docs/` | User docs (VitePress) and `docs/public/openapi.yaml` |
 | `mock/` | Fixture server replaying recorded InferIndex answers (`mock/snapshots/`) |
 | `contracts/` | JSON schemas the tests check answers against |
-| `infra/`, `.github/workflows/release.yml`, `scripts/release.sh`, `railway.json` | Deployment |
+| `infra/`, `.github/workflows/release.yml`, `scripts/release.sh`, `railway.json` | Deployment, explained in `DEPLOY.md` |
 
 ## Commands
 
 - Run the app on Windows, macOS or Linux: `docker compose up --build`, then http://localhost:8000.
 - Full Linux check (same as the `Linux` CI job): `make ci`.
-- Native checks without Docker (same as the `Windows` CI job): see « Run locally » in the README.
+- Native checks without Docker (same as the `Windows` CI job): see « Native checks without Docker » in the README.
 - Format: `uv run ruff format .` in `backend/`, `npx prettier --write src tests` in `frontend/`.
 
 ## Rules
