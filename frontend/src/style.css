@@ -463,11 +463,34 @@ footer span {
 }
 .catalog {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px 0;
   margin-bottom: 22px;
   border-block: 1px solid #cbd2c5;
+}
+.share-result {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.share-result input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #b9c3b4;
+  border-radius: 5px;
+  padding: 8px;
+  background: white;
+}
+.start-comparison {
+  display: inline-block;
+  background: #d5f786;
+  color: #253626;
+  border-radius: 5px;
+  padding: 10px 14px;
 }
 .catalog-label {
   font-size: 13px;

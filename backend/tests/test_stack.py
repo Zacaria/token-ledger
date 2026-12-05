@@ -73,11 +73,90 @@ class StackTests(unittest.TestCase):
         CatalogSearch.objects.all().delete()
         Quote.objects.all().delete()
         from shared.history import _seeded, _seen
-        from shared.models import PricePoint
+        from shared.models import PricePoint, SharedComparison
 
+        SharedComparison.objects.using("shared").all().delete()
         PricePoint.objects.using("shared").all().delete()
         _seen.clear()
         _seeded.clear()
+
+    def test_shared_comparison_lifecycle(self):
+        from datetime import timedelta
+
+        client = Client()
+        payload = {
+            "models": ["model/a"],
+            "workload": {
+                "input": "2000",
+                "output": "500",
+                "requests": "1000",
+                "cachedPercent": "50",
+            },
+            "selected": "model/a",
+        }
+        response = client.post(
+            "/api/comparisons", data=json.dumps(payload), content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 201)
+        link = response.json()
+        self.assertRegex(link["id"], r"^[A-Za-z0-9_-]{22}$")
+        read = client.get("/api/comparisons/" + link["id"])
+        self.assertEqual(read.status_code, 200)
+        self.assertEqual({k: read.json()[k] for k in payload}, payload)
+        self.assertEqual(client.get(link["url"]).status_code, 200)
+        self.assertTrue(client.get(link["url"]).headers["Content-Type"].startswith("text/html"))
+        self.assertEqual(client.get("/api/comparisons").status_code, 405)
+        self.assertEqual(client.post("/api/comparisons/" + link["id"]).status_code, 405)
+        other = client.post(
+            "/api/comparisons", data=json.dumps(payload), content_type="application/json"
+        ).json()["id"]
+        with patch("shared.links.timezone.now", return_value=timezone.now() + timedelta(days=31)):
+            self.assertEqual(client.get("/api/comparisons/" + link["id"]).status_code, 410)
+            self.assertEqual(client.get("/api/comparisons/" + link["id"]).status_code, 404)
+            self.assertEqual(
+                client.post(
+                    "/api/comparisons", data=json.dumps(payload), content_type="application/json"
+                ).status_code,
+                201,
+            )
+            self.assertEqual(client.get("/api/comparisons/" + other).status_code, 404)
+
+    def test_comparison_validation(self):
+        client = Client()
+        payload = {
+            "models": ["a"],
+            "workload": {"input": "1", "output": "1", "requests": "1", "cachedPercent": "0"},
+            "selected": "a",
+        }
+        for change in (
+            {"models": [str(n) for n in range(21)]},
+            {"models": [1]},
+            {"models": ["a", "a"]},
+            {"workload": {"input": "1"}},
+            {"selected": "b"},
+        ):
+            with self.subTest(change=change):
+                self.assertEqual(
+                    client.post(
+                        "/api/comparisons",
+                        data=json.dumps({**payload, **change}),
+                        content_type="application/json",
+                    ).status_code,
+                    400,
+                )
+        self.assertEqual(
+            client.post(
+                "/api/comparisons", data="x" * 4097, content_type="application/json"
+            ).status_code,
+            413,
+        )
+        self.assertEqual(
+            client.post("/api/comparisons", data="x", content_type="text/plain").status_code, 415
+        )
+        self.assertEqual(
+            client.post("/api/comparisons", data="{", content_type="application/json").status_code,
+            400,
+        )
 
     def test_daily_history_and_seed(self):
         from datetime import timedelta

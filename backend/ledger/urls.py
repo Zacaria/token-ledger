@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.http import FileResponse, JsonResponse
-from django.urls import path
+from django.urls import path, re_path
 from django.views.decorators.http import require_safe
 
+from .comparisons import create_comparison, get_comparison
 from .mcp import mcp
 from .provider import BudgetExceeded
 from .reads import read_history, read_models, read_prices
@@ -78,6 +79,9 @@ def api_index(request):
 
 urlpatterns = [
     path("", index),
+    re_path(r"^c/[A-Za-z0-9_-]{1,64}/?$", index),
+    path("api/comparisons", create_comparison),
+    re_path(r"^api/comparisons/(?P<link_id>[A-Za-z0-9_-]{1,64})$", get_comparison),
     path("api/models", catalog),
     path("api/prices", prices),
     path("api/prices/history", history),

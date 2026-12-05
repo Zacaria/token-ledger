@@ -1,6 +1,13 @@
 from django.db import models
 
 
+class SharedComparison(models.Model):
+    id = models.CharField(max_length=32, primary_key=True)
+    payload = models.JSONField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+
+
 class PricePoint(models.Model):
     model_id = models.CharField(max_length=255)
     day = models.DateField()
