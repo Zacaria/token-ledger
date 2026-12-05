@@ -2,6 +2,24 @@ import { expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import App from "../src/App"
+it("shows an expired link without loading starter prices", async () => {
+  window.history.pushState({}, "", "/c/abc")
+  const fetcher = vi.fn().mockResolvedValue({ ok: false, status: 410 })
+  vi.stubGlobal("fetch", fetcher)
+  try {
+    render(<App />)
+    expect(await screen.findByRole("heading", { name: "This link has expired" })).toBeVisible()
+    expect(screen.getByRole("link", { name: "Start a new comparison" })).toHaveAttribute(
+      "href",
+      "/",
+    )
+    expect(fetcher).toHaveBeenCalledWith("/api/comparisons/abc")
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  } finally {
+    window.history.pushState({}, "", "/")
+  }
+})
+
 it("recovers from catalog and quote failures, then validates the workload locally", async () => {
   const fetcher = vi
     .fn()

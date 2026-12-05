@@ -30,6 +30,8 @@ InferIndex's **data API** is keyless and documents 20 anonymous requests per min
 | `GET /api/models?search=…` | Search model IDs and names. The local fixture catalog contains six models. |
 | `GET /api/prices?model=…` | Fetch the chosen catalog model’s quote. On first load the UI calls `GET /api/prices` once for the three starter quotes. |
 | `GET /api/prices/history?model=…` | Daily price history for the selected model, or the starter models when omitted. |
+| `POST /api/comparisons` | Save up to 20 models and a workload in `ledger_shared` for 30 days; 4 KB body limit, expired links purged on creation. |
+| `GET /api/comparisons/<id>` | Read a shared comparison within its 30-day expiry; open `/c/<id>` to restore it. |
 | `GET /healthz` | Check the selected PostgreSQL schema and quote table for readiness |
 
 The consumer schemas live in `contracts/`. The upstream fixture server implements the same query parameters as InferIndex. A maintainer can refresh a recording deliberately with one request per tracked model, review the changed shape and update price-dependent workflow assertions together. Fixture tests verify the recorded contract. The release smoke check exercises the live integration.

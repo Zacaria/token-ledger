@@ -12,21 +12,12 @@ import {
 import { BrandMark } from "./BrandMark"
 import { Button } from "./ui/button"
 import type { Offer, Prices } from "../lib/estimate"
+import { loadPrices } from "../lib/prices"
+import type { ReactNode } from "react"
 
 type Model = { id: string; name: string }
 type Catalog = { models: Model[]; count: number; stale: boolean }
 const storageKey = "token-ledger:model-selection:v1"
-
-async function loadPrices(id?: string): Promise<Prices> {
-  const r = await fetch(id ? "/api/prices?" + new URLSearchParams({ model: id }) : "/api/prices")
-  if (!r.ok)
-    throw Error(
-      r.status === 429
-        ? "Request budget reached. Try again later."
-        : "Price unavailable. Try again later.",
-    )
-  return r.json()
-}
 
 export function CatalogPicker({
   offers,
@@ -34,12 +25,14 @@ export function CatalogPicker({
   onAdd,
   onRemove,
   onReplace,
+  children,
 }: {
   offers: Offer[]
   loadingDefaults: boolean
   onAdd: (prices: Prices) => void
   onRemove: (id: string) => void
   onReplace: (prices: Prices | undefined) => void
+  children?: ReactNode
 }) {
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState("")
@@ -272,6 +265,7 @@ export function CatalogPicker({
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
+      {children}
     </section>
   )
 }
