@@ -123,7 +123,7 @@ export default function App() {
             <Braces size={15} />
             Swagger
           </a>
-          <a href="/docs/mcp-inspector.html" className="navlink">
+          <a href="/inspector/" className="navlink">
             <Plug size={15} />
             MCP inspector
           </a>
