@@ -19,6 +19,7 @@ API (`/api/v1/…`), an MCP endpoint (`/mcp`) and the VitePress docs (`/docs/`).
 | `backend/tests/` | Python tests (need PostgreSQL and the fixture server) |
 | `frontend/src/` | React UI; `frontend/tests/*.test.tsx` (Vitest) and `*.spec.ts` (Playwright) |
 | `docs/` | User docs (VitePress) and `docs/public/openapi.yaml` |
+| `inspector/` | Build of the MCP Inspector web client served at `/inspector/` |
 | `mock/` | Fixture server replaying recorded InferIndex answers (`mock/snapshots/`) |
 | `contracts/` | JSON schemas the tests check answers against |
 | `infra/`, `.github/workflows/release.yml`, `scripts/release.sh`, `railway.json` | Deployment, explained in `DEPLOY.md` |
