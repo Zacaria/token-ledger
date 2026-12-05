@@ -13,25 +13,16 @@
       .brand { font-size: 20px; font-weight: 700; text-decoration: none; margin-right: auto; }
       nav { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; }
       h1 { font-size: clamp(36px, 7vw, 58px); letter-spacing: -.04em; margin: 35px 0 4px; }
-      h2 { overflow-wrap: anywhere; margin: 0; font-size: 21px; }
-      p { color: #526052; }
-      button { cursor: pointer; border: 1px solid #aebba9; border-radius: 6px; background: #d5f786; color: #253626; padding: 9px 14px; font: inherit; font-weight: 600; }
-      button:disabled { opacity: .6; cursor: wait; }
-      button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #718a28; outline-offset: 3px; }
-      .connection, section { background: #fbfcf8; border: 1px solid #cbd1c7; border-radius: 10px; padding: 20px; margin-top: 20px; min-width: 0; }
-      .endpoint { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-      .endpoint code { overflow-wrap: anywhere; }
-      .connection p { margin: 8px 0; }
-      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 18px; }
-      .title { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-      .badge { background: #e4f3cd; border-radius: 20px; font-size: 12px; padding: 3px 9px; }
-      label { display: block; font-weight: 600; margin: 14px 0 5px; }
-      input, select { width: 100%; min-width: 0; border: 1px solid #b9c3b4; border-radius: 5px; background: white; padding: 9px; font: inherit; }
-      form button { margin-top: 16px; }
-      pre { max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: #edf0e9; border-radius: 6px; padding: 12px; font: 12px/1.5 ui-monospace, monospace; }
-      .error { color: #9a3020; font-weight: 700; overflow-wrap: anywhere; }
-      .output h3 { margin-bottom: 4px; font-size: 14px; }
-      @media (max-width: 740px) { header { gap: 12px; } nav { flex-basis: 100%; } .connection, section { padding: 16px; } }
+      h2 { font-size: 21px; margin: 40px 0 4px; }
+      p { color: #526052; max-width: 70ch; }
+      .command { display: flex; align-items: flex-start; gap: 12px; background: #fbfcf8; border: 1px solid #cbd1c7; border-radius: 10px; padding: 14px; margin: 16px 0; }
+      .command code { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.6 ui-monospace, monospace; }
+      button { flex: none; cursor: pointer; border: 1px solid #aebba9; border-radius: 6px; background: #d5f786; color: #253626; padding: 7px 14px; font: inherit; font-weight: 600; min-width: 84px; }
+      button:focus-visible, a:focus-visible { outline: 3px solid #718a28; outline-offset: 3px; }
+      figure { margin: 24px 0 0; }
+      img { display: block; width: 100%; height: auto; border: 1px solid #cbd1c7; border-radius: 10px; }
+      figcaption { color: #526052; font-size: 13px; margin-top: 8px; }
+      @media (max-width: 740px) { header { gap: 12px; } nav { flex-basis: 100%; } .command { flex-direction: column; } }
     </style>
   </head>
   <body>
@@ -42,144 +33,43 @@
       </header>
       <main>
         <h1>MCP inspector</h1>
-        <p>Explore and call the server's tools directly from your browser.</p>
-        <div class="connection">
-          <div class="endpoint"><strong>Endpoint</strong><code id="endpoint"></code><button id="copy" type="button">Copy</button><span id="copy-status" role="status"></span></div>
-          <p id="status" role="status">Connecting…</p>
-          <p id="server"></p>
-          <button id="reconnect" type="button">Reconnect</button>
+        <p>Run the official MCP Inspector on your machine, already pointed at Token Ledger. It opens in your browser.</p>
+        <div class="command">
+          <code>npx -y @modelcontextprotocol/inspector --server-url https://token-ledger.havesomecode.io/mcp --transport http</code>
+          <button type="button" data-copy>Copy</button>
         </div>
-        <div id="tools" class="cards"></div>
+        <p>Turn the server on, open <strong>Tools</strong>, pick <strong>search_models</strong>, type <code>deepseek v3.2</code> and press <strong>Execute Tool</strong>. Needs Node.js 22.23.4+, 24.22.1+ or 26.12.1+.</p>
+        <figure>
+          <img src="/docs/mcp-inspector.webp" width="2560" height="1600" alt="The official MCP Inspector connected to Token Ledger, showing the search_models result for deepseek v3.2" />
+          <figcaption>search_models answering in the official MCP Inspector.</figcaption>
+        </figure>
+        <h2>From the terminal</h2>
+        <p>The same Inspector without a browser:</p>
+        <div class="command">
+          <code>npx -y @modelcontextprotocol/inspector --cli https://token-ledger.havesomecode.io/mcp --transport http --method tools/call --tool-name search_models --tool-arg search=deepseek</code>
+          <button type="button" data-copy>Copy</button>
+        </div>
+        <p><a href="https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector">MCP Inspector documentation</a> · <a href="/docs/mcp.html">Token Ledger MCP tools</a></p>
       </main>
     </div>
     <script>
-      const endpoint = location.origin + '/mcp';
-      const status = document.getElementById('status');
-      const server = document.getElementById('server');
-      const tools = document.getElementById('tools');
-      const reconnect = document.getElementById('reconnect');
-      let protocol = '';
-      let id = 0;
-      document.getElementById('endpoint').textContent = endpoint;
-      document.getElementById('copy').addEventListener('click', async () => {
-        const message = document.getElementById('copy-status');
-        try { await navigator.clipboard.writeText(endpoint); message.textContent = 'Copied'; }
-        catch { message.textContent = 'Copy unavailable; select the URL instead.'; }
-      });
-      function request(method, params, notification = false) {
-        const body = { jsonrpc: '2.0', method };
-        if (!notification) body.id = ++id;
-        if (params !== undefined) body.params = params;
-        return body;
-      }
-      async function send(body) {
-        const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
-        if (protocol) headers['MCP-Protocol-Version'] = protocol;
-        const response = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(body) });
-        const text = await response.text();
-        let data = null;
-        if (text) { try { data = JSON.parse(text); } catch { data = text; } }
-        return { response, data };
-      }
-      function failure(response, data) {
-        const retry = response.headers.get('Retry-After');
-        if (response.status === 429) return 'HTTP 429: rate limit reached' + (retry ? ' (Retry-After: ' + retry + ')' : '');
-        if (!response.ok) return 'HTTP ' + response.status + ': ' + JSON.stringify(data);
-        if (data && data.error) return 'JSON-RPC error: ' + JSON.stringify(data.error);
-        return '';
-      }
-      function element(tag, text, className) {
-        const node = document.createElement(tag);
-        if (text !== undefined) node.textContent = text;
-        if (className) node.className = className;
-        return node;
-      }
-      function showBlock(parent, title, value) {
-        parent.append(element('h3', title), element('pre', JSON.stringify(value, null, 2)));
-      }
-      function renderTool(tool) {
-        const card = element('section');
-        card.setAttribute('aria-label', tool.name);
-        const title = element('div', undefined, 'title');
-        title.append(element('h2', tool.name));
-        if (tool.annotations && tool.annotations.readOnlyHint) title.append(element('span', 'Read only', 'badge'));
-        card.append(title, element('p', tool.description || ''));
-        const form = element('form');
-        const required = tool.inputSchema?.required || [];
-        const inputs = [];
-        for (const [name, schema] of Object.entries(tool.inputSchema?.properties || {})) {
-          const inputId = 'field-' + tool.name + '-' + name;
-          const label = element('label', name + (required.includes(name) ? ' (required)' : ''));
-          label.htmlFor = inputId;
-          const input = element(schema.type === 'boolean' ? 'select' : 'input');
-          input.id = inputId;
-          input.name = name;
-          input.required = required.includes(name);
-          if (schema.type === 'boolean') {
-            for (const [value, text] of [['', 'Select…'], ['true', 'True'], ['false', 'False']]) {
-              const option = element('option', text); option.value = value; input.append(option);
-            }
-          } else {
-            input.type = schema.type === 'number' || schema.type === 'integer' ? 'number' : 'text';
-            if (schema.type === 'number') input.step = 'any';
-            if (schema.type === 'integer') input.step = '1';
-            if (schema.type === 'string' && Number.isInteger(schema.maxLength)) input.maxLength = schema.maxLength;
-          }
-          form.append(label, input);
-          inputs.push({ name, schema, input });
-        }
-        const button = element('button', 'Call tool'); button.type = 'submit';
-        const output = element('div', undefined, 'output'); output.setAttribute('role', 'status');
-        form.append(button); card.append(form, output); tools.append(card);
-        form.addEventListener('submit', async (event) => {
-          event.preventDefault();
-          const args = {};
-          for (const { name, schema, input } of inputs) {
-            if (input.value === '' && !required.includes(name)) continue;
-            args[name] = schema.type === 'boolean' ? input.value === 'true' : (schema.type === 'number' || schema.type === 'integer' ? Number(input.value) : input.value);
-          }
-          const body = request('tools/call', { name: tool.name, arguments: args });
-          output.replaceChildren(); showBlock(output, 'Request JSON', body);
-          button.disabled = true;
+      for (const button of document.querySelectorAll('[data-copy]')) {
+        button.addEventListener('click', async () => {
+          const code = button.previousElementSibling;
+          let copied = false;
           try {
-            const { response, data } = await send(body);
-            output.append(element('h3', 'HTTP status: ' + response.status));
-            showBlock(output, 'Response JSON', data);
-            const error = failure(response, data);
-            if (error) output.append(element('p', error, 'error'));
-            if (data?.result?.isError !== undefined) output.append(element('p', 'isError: ' + data.result.isError, data.result.isError ? 'error' : ''));
-            for (const item of data?.result?.content || []) {
-              if (item.type === 'text') { try { showBlock(output, 'Result', JSON.parse(item.text)); } catch { /* Not JSON. */ } }
-            }
-          } catch (error) { output.append(element('p', 'Request failed: ' + error.message, 'error')); }
-          finally { button.disabled = false; }
+            await navigator.clipboard.writeText(code.textContent);
+            copied = true;
+          } catch {
+            // No async clipboard outside secure contexts: copy the selected command instead.
+            getSelection().selectAllChildren(code);
+            copied = document.execCommand('copy');
+          }
+          if (!copied) return;
+          button.textContent = 'Copied';
+          setTimeout(() => { button.textContent = 'Copy'; }, 2000);
         });
       }
-      async function connect() {
-        reconnect.disabled = true; protocol = ''; tools.replaceChildren(); server.textContent = ''; status.textContent = 'Connecting…';
-        try {
-          let result = await send(request('initialize', { protocolVersion: '2025-11-25', clientInfo: { name: 'token-ledger-web-inspector', version: '1.0.0' }, capabilities: {} }));
-          let error = failure(result.response, result.data);
-          if (error) throw Error(error);
-          protocol = result.data?.result?.protocolVersion;
-          if (!protocol) throw Error('Server did not negotiate a protocol version.');
-          const info = result.data.result.serverInfo || {};
-          server.textContent = 'Server: ' + (info.name || 'unknown') + ' ' + (info.version || '') + ' · Protocol: ' + protocol;
-          result = await send(request('notifications/initialized', undefined, true));
-          error = failure(result.response, result.data);
-          if (error || result.response.status !== 202) throw Error(error || 'Expected HTTP 202 for initialized notification.');
-          result = await send(request('tools/list', {}));
-          error = failure(result.response, result.data);
-          if (error) throw Error(error);
-          if (!Array.isArray(result.data?.result?.tools)) throw Error('Server returned an invalid tools list.');
-          for (const tool of result.data.result.tools) renderTool(tool);
-          status.textContent = 'Connected';
-        } catch (error) { status.textContent = 'Connection failed: ' + error.message; status.className = 'error'; return; }
-        finally { reconnect.disabled = false; }
-        status.className = '';
-      }
-      reconnect.addEventListener('click', connect);
-      connect();
     </script>
   </body>
 </html>

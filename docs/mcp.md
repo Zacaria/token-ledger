@@ -27,20 +27,18 @@ url = "https://token-ledger.havesomecode.io/mcp"
 
 Then ask: « Compare DeepSeek V3.2 and Qwen3 Coder input and output prices. »
 
-## Try it in your browser
+## Try it with the MCP Inspector
 
-Explore the tools with the [browser MCP inspector](https://token-ledger.havesomecode.io/docs/mcp-inspector.html).
-
-To use the official [MCP Inspector](https://github.com/modelcontextprotocol/inspector) on your machine instead:
+Open the official [MCP Inspector](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector) on your machine, already pointed at Token Ledger ([walkthrough with a screenshot](https://token-ledger.havesomecode.io/docs/mcp-inspector.html)):
 
 ```sh
-npx @modelcontextprotocol/inspector
+npx -y @modelcontextprotocol/inspector --server-url https://token-ledger.havesomecode.io/mcp --transport http
 ```
 
-Choose **Streamable HTTP** and enter `https://token-ledger.havesomecode.io/mcp`. Its CLI mode works without a browser:
+Turn the server on, open **Tools**, pick `search_models` and press **Execute Tool**. Its CLI mode works without a browser:
 
 ```sh
-npx @modelcontextprotocol/inspector --cli https://token-ledger.havesomecode.io/mcp \
+npx -y @modelcontextprotocol/inspector --cli https://token-ledger.havesomecode.io/mcp \
   --transport http --method tools/call --tool-name search_models --tool-arg search=deepseek
 ```
 

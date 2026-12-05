@@ -40,7 +40,7 @@ The consumer schemas live in `contracts/`. The upstream fixture server implement
 
 Django serves both interfaces from the same host as the app. No API key is required. Start the local stack and open [API discovery](http://localhost:8000/api/v1) for the routes, active limits and examples.
 
-Production: https://token-ledger.havesomecode.io. User documentation lives in `docs/` (VitePress, served at `/docs/`). The app header links to the docs, Swagger UI and a same-origin MCP inspector (`docs/public/mcp-inspector.html`, served at `/docs/mcp-inspector.html`). The OpenAPI spec `docs/public/openapi.yaml` is served at `/docs/openapi.yaml` and rendered by Swagger UI at `/docs/swagger.html`. Update both when a route or tool changes. Preview with `cd docs && npm ci && npm run dev`.
+Production: https://token-ledger.havesomecode.io. User documentation lives in `docs/` (VitePress, served at `/docs/`). The app header links to the docs, Swagger UI and an MCP inspector page (`docs/public/mcp-inspector.html`, served at `/docs/mcp-inspector.html`) that gives the command launching the official MCP Inspector against production; Token Ledger does not host the Inspector itself, because its backend spawns processes. The OpenAPI spec `docs/public/openapi.yaml` is served at `/docs/openapi.yaml` and rendered by Swagger UI at `/docs/swagger.html`. Update both when a route or tool changes. Preview with `cd docs && npm ci && npm run dev`.
 
 ```sh
 curl 'http://localhost:8000/api/v1/models?search=deepseek'
