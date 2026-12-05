@@ -21,13 +21,20 @@ def read_models(search=""):
     return results, 200
 
 
+def catalog_models(model):
+    if model is None:
+        return MODELS
+    name = MODELS.get(model) or (known_model(model) if len(model) <= 255 else None)
+    return {model: name} if name else None
+
+
+NOT_IN_CATALOG = {"error": "Choose a model from the catalog."}, 404
+
+
 def read_prices(model=None):
-    models = MODELS
-    if model is not None:
-        name = MODELS.get(model) or (known_model(model) if len(model) <= 255 else None)
-        if not name:
-            return {"error": "Choose a model from the catalog."}, 404
-        models = {model: name}
+    models = catalog_models(model)
+    if not models:
+        return NOT_IN_CATALOG
     offers = []
     over_budget = False
     for model_id, name in models.items():
@@ -46,19 +53,16 @@ def read_prices(model=None):
 
 
 def read_history(model=None):
-    models = MODELS
-    if model is not None:
-        name = MODELS.get(model) or (known_model(model) if len(model) <= 255 else None)
-        if not name:
-            return {"error": "Choose a model from the catalog."}, 404
-        models = {model: name}
+    models = catalog_models(model)
+    if not models:
+        return NOT_IN_CATALOG
     result = []
-    since = timezone.now().date() - timedelta(days=399)
+    today = timezone.now().date()
     for model_id, name in models.items():
-        seed_history(model_id, timezone.now().date())
+        seed_history(model_id, today)
         rows = list(
             PricePoint.objects.using("shared")
-            .filter(model_id=model_id, day__gte=since, day__lte=timezone.now().date())
+            .filter(model_id=model_id, day__gte=today - timedelta(days=399), day__lte=today)
             .order_by("day")
         )
         points = [

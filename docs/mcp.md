@@ -29,18 +29,9 @@ Then ask: « Compare DeepSeek V3.2 and Qwen3 Coder input and output prices. »
 
 ## Try it with the MCP Inspector
 
-Open the official [MCP Inspector](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector) on your machine, already pointed at Token Ledger ([walkthrough with a screenshot](https://token-ledger.havesomecode.io/docs/mcp-inspector.html)):
+Open [token-ledger.havesomecode.io/inspector/](https://token-ledger.havesomecode.io/inspector/): it is the official [MCP Inspector](https://modelcontextprotocol.io/docs/2026-07-28/tools/inspector) web client, already set to Streamable HTTP with a direct connection to `/mcp`. Press **Connect**, open **Tools**, pick `search_models`, type `deepseek v3.2` and press **Run Tool**.
 
-```sh
-npx -y @modelcontextprotocol/inspector --server-url https://token-ledger.havesomecode.io/mcp --transport http
-```
-
-Turn the server on, open **Tools**, pick `search_models` and press **Execute Tool**. Its CLI mode works without a browser:
-
-```sh
-npx -y @modelcontextprotocol/inspector --cli https://token-ledger.havesomecode.io/mcp \
-  --transport http --method tools/call --tool-name search_models --tool-arg search=deepseek
-```
+To run it on your own machine instead: `npx -y @modelcontextprotocol/inspector --server-url https://token-ledger.havesomecode.io/mcp --transport http`.
 
 ## Tools
 

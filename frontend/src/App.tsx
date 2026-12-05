@@ -22,7 +22,14 @@ import { loadPrices } from "./lib/prices"
 import { WorkloadForm } from "./components/WorkloadForm"
 import { BrandMark } from "./components/BrandMark"
 import { Button } from "./components/ui/button"
-import { estimate, initialWorkload, money, type Prices, type Workload } from "./lib/estimate"
+import {
+  estimate,
+  initialWorkload,
+  money,
+  shortDate,
+  type Prices,
+  type Workload,
+} from "./lib/estimate"
 
 export default function App() {
   const [data, setData] = useState<Prices>()
@@ -37,9 +44,7 @@ export default function App() {
     const abort = new AbortController()
     async function loadDefaults() {
       try {
-        const response = await fetch("/api/prices", { signal: abort.signal })
-        if (!response.ok) throw Error()
-        const prices: Prices = await response.json()
+        const prices = await loadPrices()
         if (!abort.signal.aborted) {
           setData(prices)
           setDefaults("ready")
@@ -123,7 +128,7 @@ export default function App() {
             <Braces size={15} />
             Swagger
           </a>
-          <a href="/docs/mcp-inspector.html" className="navlink">
+          <a href="/inspector/" className="navlink">
             <Plug size={15} />
             MCP inspector
           </a>
@@ -310,13 +315,7 @@ export default function App() {
                     <div className="footnote">
                       <Database size={14} />
                       {data.source === "fixture" ? "Fixture prices" : "Provider prices"} · Selected
-                      quote checked{" "}
-                      {new Date(active.checked_at).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        timeZone: "UTC",
-                      })}
+                      quote checked {shortDate(active.checked_at)}
                     </div>
                   </section>
                   <WorkloadForm work={work} onChange={setWork} />

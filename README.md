@@ -53,7 +53,7 @@ Set these variables (PowerShell: `$env:APP_ENV="test"`, and so on):
 
 1. Start the fixture provider in its own terminal: `uv run --no-project python mock/server.py`.
 2. In `frontend/`: `npm ci`, `npx prettier --check src tests`, `npm test`, `npm run build`.
-3. In `docs/`: `npm ci`, `npm run build`, then copy `docs/.vitepress/dist` to `frontend/dist/docs`.
+3. In `docs/`: `npm ci`, `npm run build`, then copy `docs/.vitepress/dist` to `frontend/dist/docs`. From the repo root: `node inspector/build.mjs frontend/dist/inspector`.
 4. In `backend/`: `uv sync --frozen`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run python manage.py makemigrations --check --dry-run`, `uv run python -m unittest discover -s tests -v`.
 5. Browser tests: set `RELEASE_SCHEMA=ledger_local`, then in `backend/` run `uv run python migrate.py` and `uv run python manage.py runserver 127.0.0.1:8000`; in `frontend/` run `npx playwright install chromium` and `npm run e2e`.
 
@@ -109,7 +109,11 @@ The `/api/v1` routes allow cross-origin reads. Rate limits: [DEPLOY.md](DEPLOY.m
 
 ### Docs and MCP inspector
 
-The app header links to the docs, Swagger UI (`/docs/swagger.html`, reading `docs/public/openapi.yaml`) and an MCP inspector page (`docs/public/mcp-inspector.html`). That page gives the command to run the official MCP Inspector against production. Token Ledger does not host the Inspector, because its backend spawns processes.
+The app header links to the docs, Swagger UI (`/docs/swagger.html`, reading `docs/public/openapi.yaml`) and the MCP Inspector (`/inspector/`).
+
+- `/inspector/` is the official MCP Inspector web client, already connected to `/mcp` from the browser.
+- `inspector/build.mjs` downloads the pinned `@modelcontextprotocol/inspector-client` build and checks its hash. `inspector/preset.js` sets the connection; `inspector/mobile.css` stacks it on phones.
+- The Inspector proxy server is not hosted, because it spawns processes.
 
 Route or tool change → update `docs/` and `openapi.yaml` in the same PR.
 

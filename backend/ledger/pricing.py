@@ -5,6 +5,8 @@ import httpx
 from django.db import transaction
 from django.utils import timezone
 
+from shared.history import record_daily
+
 from .models import Quote
 from .provider import BudgetExceeded, provider_get
 
@@ -50,11 +52,7 @@ def cached_quote(model_id, name=None):
     with transaction.atomic():
         row, _ = Quote.objects.select_for_update().get_or_create(model_id=model_id)
         now = timezone.now()
-        expired = (
-            not row.fetched_at
-            or now - row.fetched_at >= TTL
-            or "cache_read" not in (row.offer or {})
-        )
+        expired = not row.fetched_at or now - row.fetched_at >= TTL
         if expired and (not row.retry_after or row.retry_after <= now):
             try:
                 payload = provider_get("cheapest", {"model": model_id, "limit": 1})
@@ -73,13 +71,10 @@ def cached_quote(model_id, name=None):
         return None
     result = {
         **row.offer,
-        "cache_read": row.offer.get("cache_read"),
         "id": model_id,
         "name": MODELS.get(model_id, name or model_id),
         "stale": bool(expired or row.offer["stale"]),
     }
     if not result["stale"]:
-        from shared.history import record_daily
-
         record_daily(model_id, result)
     return result

@@ -10,6 +10,18 @@ from psycopg import sql
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "ledger.settings")
 django.setup()
+
+
+def grant_dml(cursor, schema, role):
+    cursor.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(schema, role))
+    cursor.execute(
+        sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {} TO {}").format(
+            schema, role
+        )
+    )
+    cursor.execute(sql.SQL("GRANT USAGE ON ALL SEQUENCES IN SCHEMA {} TO {}").format(schema, role))
+
+
 with connection.cursor() as cursor:
     cursor.execute("SELECT pg_advisory_lock(hashtextextended(%s, 0))", [settings.SCHEMA])
     try:
@@ -28,15 +40,7 @@ with connection.cursor() as cursor:
                     verb, role, sql.Literal(os.environ["RUNTIME_PASSWORD"])
                 )
             )
-            cursor.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(schema, role))
-            cursor.execute(
-                sql.SQL(
-                    "GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {} TO {}"
-                ).format(schema, role)
-            )
-            cursor.execute(
-                sql.SQL("GRANT USAGE ON ALL SEQUENCES IN SCHEMA {} TO {}").format(schema, role)
-            )
+            grant_dml(cursor, schema, role)
     finally:
         cursor.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", [settings.SCHEMA])
 
@@ -51,15 +55,7 @@ with connection.cursor() as cursor:
         cursor.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", [group_name])
         if not cursor.fetchone():
             cursor.execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(group))
-        cursor.execute(sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(schema, group))
-        cursor.execute(
-            sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {} TO {}").format(
-                schema, group
-            )
-        )
-        cursor.execute(
-            sql.SQL("GRANT USAGE ON ALL SEQUENCES IN SCHEMA {} TO {}").format(schema, group)
-        )
+        grant_dml(cursor, schema, group)
         if "RUNTIME_PASSWORD" in os.environ:
             cursor.execute(
                 sql.SQL("GRANT {} TO {}").format(group, sql.Identifier(settings.SCHEMA + "_web"))

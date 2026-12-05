@@ -13,6 +13,11 @@ RUN npm ci --no-audit --no-fund
 COPY docs/ .
 RUN npm run build
 
+FROM node:22-bookworm-slim AS inspector
+WORKDIR /inspector
+COPY inspector/ ./
+RUN node build.mjs /out
+
 FROM ghcr.io/astral-sh/uv:0.9.18 AS uv
 FROM python:3.13-slim-bookworm AS base
 WORKDIR /app
@@ -23,6 +28,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY backend/ ./
 COPY --from=web /src/dist /app/web
 COPY --from=docs /docs/.vitepress/dist /app/web/docs
+COPY --from=inspector /out /app/web/inspector
 RUN useradd --system --uid 10001 ledger
 FROM base AS backend-test
 RUN uv sync --frozen --no-install-project
