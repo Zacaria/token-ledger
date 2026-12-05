@@ -1,4 +1,4 @@
-Project layout, commands and the team workflow are in the README: « Run locally »,
+Agent rules, layout and commands are in `AGENTS.md`; run and team workflow are in the README: « Run locally »,
 « Native checks without Docker » and « Contribuer ». Every change goes through its own pull
 request with the `Linux` and `Windows` checks green; never push to `main`.
 
