@@ -57,7 +57,13 @@ Returns the same JSON as [`GET /api/v1/prices`](./api.md#get-prices).
 
 ### `get_price_history`
 
-Daily history for a catalog model, or the starter models if `model` is omitted. `model` is an optional string of at most 255 characters. Returns the same JSON as [`GET /api/v1/prices/history`](./api.md#price-history). The first request may seed history upstream using the shared provider budget.
+Daily price history for one catalog model, or the three starter models when `model` is omitted.
+
+| Argument | Type | Required |
+| --- | --- | --- |
+| `model` | string, ≤ 255 chars, a catalog `id` | no |
+
+Returns the same JSON as [`GET /api/v1/prices/history`](./api.md#price-history).
 
 All three tools return their result as one JSON text block. `isError` is `true` when no data is available or the rate limit is reached.
 
