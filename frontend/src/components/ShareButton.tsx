@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { Link } from "lucide-react"
 import { Button } from "./ui/button"
-import { validCount, validPercent, type Offer, type Workload } from "../lib/estimate"
+import { shortDate, validWorkload, type Offer, type Workload } from "../lib/estimate"
 import { createShare } from "../lib/share"
 
 export function ShareButton({
@@ -20,8 +20,7 @@ export function ShareButton({
     busy ||
     !offers.length ||
     offers.length > 20 ||
-    ![work.input, work.output, work.requests].every(validCount) ||
-    !validPercent(work.cachedPercent) ||
+    !validWorkload(work) ||
     Object.values(work).some((value) => value.length > 16)
   async function copy() {
     setBusy(true)
@@ -34,12 +33,7 @@ export function ShareButton({
         selected,
       })
       setUrl(link.url)
-      const date = new Date(link.expires_at).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
-      })
+      const date = shortDate(link.expires_at)
       try {
         await navigator.clipboard.writeText(link.url)
         setMessage(`Link copied · expires ${date}`)

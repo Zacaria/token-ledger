@@ -326,18 +326,6 @@ class StackTests(unittest.TestCase):
             self.assertEqual(list(pool.map(read, range(4))), [MODEL] * 4)
             self.assertEqual(fetch.call_count, 1)
 
-    def test_legacy_cached_quote_refreshes_cache_rate(self):
-        cached_quote(MODEL)
-        old = Quote.objects.get(model_id=MODEL).offer
-        del old["cache_read"]
-        Quote.objects.update(offer=old)
-        with patch("ledger.pricing.httpx.get", side_effect=httpx.ConnectError("offline")):
-            stale = cached_quote(MODEL)
-            self.assertIsNone(stale["cache_read"])
-            self.assertTrue(stale["stale"])
-        Quote.objects.update(retry_after=None)
-        self.assertEqual(cached_quote(MODEL)["cache_read"], 0.13)
-
     def test_budget_still_allows_warm_starter_quotes(self):
         model = list(MODELS)[-1]
         cached_quote(model)

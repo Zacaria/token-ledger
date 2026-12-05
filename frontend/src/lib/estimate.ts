@@ -19,12 +19,13 @@ export const initialWorkload: Workload = {
 export function validCount(value: string) {
   return /^\d+$/.test(value) && Number(value) <= 1_000_000_000 && Number(value) > 0
 }
-export function estimate(offer: Offer, workload: Workload) {
-  if (
-    ![workload.input, workload.output, workload.requests].every(validCount) ||
-    !validPercent(workload.cachedPercent)
+export function validWorkload(work: Workload) {
+  return (
+    [work.input, work.output, work.requests].every(validCount) && validPercent(work.cachedPercent)
   )
-    return null
+}
+export function estimate(offer: Offer, workload: Workload) {
+  if (!validWorkload(workload)) return null
   const cachedShare = Number(workload.cachedPercent) / 100
   const inputRate =
     (1 - cachedShare) * offer.input + cachedShare * (offer.cache_read ?? offer.input)
@@ -37,6 +38,13 @@ export function estimate(offer: Offer, workload: Workload) {
 export function validPercent(value: string) {
   return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) && Number(value) <= 100
 }
+export const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  })
 export const money = (value: number) =>
   value.toLocaleString("en-US", {
     style: "currency",
