@@ -47,11 +47,20 @@ curl 'https://token-ledger.havesomecode.io/api/v1/prices?model=qwen/qwen3-coder'
 
 ## Price history
 
-`GET /api/v1/prices/history?model=<id>` returns daily points in ascending order, at most 400 days, for one catalog model or the three starter models if omitted. Each point has `day`, `provider`, `input`, `cache_read` (nullable), and `output`. `change` compares the first and last input and output rates as percentages, with a null percentage when the first rate is zero; it is null with fewer than two points. The first history request for a model with a recorded current quote may make one upstream history request using the shared 16-per-minute provider budget; failures leave recorded data available.
+`GET /api/v1/prices/history?model=<id>`
+
+Daily prices for that model, oldest first, up to 400 days. Without `model`, returns the three starter models.
 
 ```sh
 curl 'https://token-ledger.havesomecode.io/api/v1/prices/history?model=deepseek/deepseek-v3.2'
 ```
+
+| Field | Meaning |
+| --- | --- |
+| `points` | One per day: `day`, `provider`, `input`, `cache_read` (nullable), `output` |
+| `change` | `input_pct` and `output_pct`: last rate vs. first, in percent (`null` when the first rate is 0). `change` is `null` with fewer than two points. |
+
+The first request for a model can fetch older history from the source once. If that fails, you still get the days already recorded.
 
 ## Status codes
 

@@ -25,8 +25,8 @@ curl 'https://token-ledger.havesomecode.io/api/v1/prices?model=deepseek/deepseek
 }
 ```
 
-- [HTTP API](./api.md): two GET routes, JSON out.
-- [MCP](./mcp.md): `https://token-ledger.havesomecode.io/mcp`, tools `search_models` and `get_prices`.
+- [HTTP API](./api.md): three GET routes, JSON out.
+- [MCP](./mcp.md): `https://token-ledger.havesomecode.io/mcp`, tools `search_models`, `get_prices` and `get_price_history`.
 - [Swagger](https://token-ledger.havesomecode.io/docs/swagger.html): try every route in the browser. Raw spec: [`openapi.yaml`](https://token-ledger.havesomecode.io/docs/openapi.yaml).
 
 ## Limits
