@@ -124,7 +124,7 @@ L'équipe travaille avec GitHub Copilot, sans connaissance de Git en ligne de co
 1. **Décrire le besoin.** Ouvrez une issue (onglet *Issues* › *New issue*) avec ce que vous voulez voir changer. Vous pouvez l'assigner à Copilot, qui prépare lui-même la pull request.
 2. **Ou faire le changement vous-même.** Sur github.com, ouvrez le fichier, cliquez sur le crayon, modifiez, puis *Commit changes…* › *Create a new branch for this commit and start a pull request*. Dans VS Code, demandez à Copilot Chat : « crée une branche, fais le changement et ouvre une pull request ».
 3. **Remplir la pull request.** Le modèle demande trois choses : ce qui change, comment le vérifier, et une case à cocher par point de contrôle.
-4. **Attendre les vérifications.** Deux contrôles automatiques tournent seuls : `Linux` et `Windows` (5 à 15 minutes). Copilot relit aussi la pull request et laisse ses remarques. Une croix rouge ? Ouvrez *Details*, ou demandez à Copilot dans la pull request : « corrige l'échec de la CI ».
+4. **Attendre les vérifications.** Deux contrôles automatiques tournent seuls : `Linux` et `Windows` (5 à 15 minutes). Codex relit aussi la pull request et laisse ses remarques ; marquez chacune *Resolve conversation* une fois traitée. Pour une nouvelle relecture après des changements, commentez `@codex review`. Une croix rouge ? Ouvrez *Details*, ou demandez à Copilot dans la pull request : « corrige l'échec de la CI ».
 5. **Fusionner.** Quand les deux contrôles sont verts, cliquez sur *Squash and merge*. La branche est supprimée automatiquement.
 
 Les instructions détaillées pour les agents (structure, commandes, règles) sont dans `.github/copilot-instructions.md`.
