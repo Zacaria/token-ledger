@@ -1,6 +1,6 @@
 # Deploying Token Ledger
 
-For running and testing locally, see the [README](README.md).
+For running and testing locally, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Contents
 
@@ -22,7 +22,7 @@ For running and testing locally, see the [README](README.md).
 
 ## Migrations
 
-**Generate one** after editing models, in `backend/` with the native variables from the README:
+**Generate one** after editing models, in `backend/` with the native variables from [CONTRIBUTING.md](CONTRIBUTING.md#native-checks-without-docker-windows-or-linux):
 
 ```sh
 uv run python manage.py makemigrations ledger
