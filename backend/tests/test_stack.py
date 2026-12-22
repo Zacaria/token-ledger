@@ -409,6 +409,28 @@ class StackTests(unittest.TestCase):
             client.get("/api/v1/prices/history", {"model": "no-such-model"}).status_code, 404
         )
 
+    def test_long_unknown_model_ids_return_404(self):
+        client = Client(raise_request_exception=False)
+        for model in ("x" * 150, "ß" * 100):
+            for endpoint in ("/api/v1/prices", "/api/v1/prices/history"):
+                with self.subTest(model=model, endpoint=endpoint):
+                    response = client.get(endpoint, {"model": model})
+                    self.assertEqual(response.status_code, 404, response.content)
+                    self.assertEqual(response.json(), {"error": "Choose a model from the catalog."})
+
+    def test_long_id_search_requires_full_exact_match(self):
+        model = "x" * 150
+        CatalogSearch.objects.create(
+            term=model[:100],
+            result={"count": 1, "models": [{"id": model[:100], "name": "Prefix"}], "stale": False},
+            refresh_after=timezone.now() + TTL,
+        )
+        client = Client(raise_request_exception=False)
+        for endpoint in ("/api/v1/prices", "/api/v1/prices/history"):
+            with self.subTest(endpoint=endpoint):
+                response = client.get(endpoint, {"model": model})
+                self.assertEqual(response.status_code, 404, response.content)
+
     def test_incomplete_or_stale_search_miss_is_not_a_404(self):
         client = Client()
         for result in (
