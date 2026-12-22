@@ -29,7 +29,7 @@ def catalog_models(model):
     name = MODELS.get(model) or known_model(model)
     if name:
         return {model: name}
-    result = search_catalog(model.casefold())
+    result = search_catalog(model.casefold()[:100])
     if result is None:
         return {}
     name = next((entry["name"] for entry in result["models"] if entry["id"] == model), None)
