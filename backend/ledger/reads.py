@@ -24,8 +24,20 @@ def read_models(search=""):
 def catalog_models(model):
     if model is None:
         return MODELS
-    name = MODELS.get(model) or (known_model(model) if len(model) <= 255 else None)
-    return {model: name} if name else None
+    if not model or len(model) > 255:
+        return None
+    name = MODELS.get(model) or known_model(model)
+    if name:
+        return {model: name}
+    result = search_catalog(model.casefold())
+    if result is None:
+        return {}
+    name = next((entry["name"] for entry in result["models"] if entry["id"] == model), None)
+    if name:
+        return {model: name}
+    if result.get("stale") or result["count"] > len(result["models"]):
+        return {}
+    return None
 
 
 NOT_IN_CATALOG = {"error": "Choose a model from the catalog."}, 404
@@ -33,8 +45,10 @@ NOT_IN_CATALOG = {"error": "Choose a model from the catalog."}, 404
 
 def read_prices(model=None):
     models = catalog_models(model)
-    if not models:
+    if models is None:
         return NOT_IN_CATALOG
+    if not models:
+        return {"error": "Catalog unavailable."}, 503
     offers = []
     over_budget = False
     for model_id, name in models.items():
@@ -54,8 +68,10 @@ def read_prices(model=None):
 
 def read_history(model=None):
     models = catalog_models(model)
-    if not models:
+    if models is None:
         return NOT_IN_CATALOG
+    if not models:
+        return {"error": "Catalog unavailable."}, 503
     result = []
     today = timezone.now().date()
     for model_id, name in models.items():

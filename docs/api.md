@@ -23,7 +23,7 @@ curl 'https://token-ledger.havesomecode.io/api/v1/models?search=qwen3-coder'
 }
 ```
 
-Use an `id` from here as `model` below.
+Use an exact catalog `id` as `model` below. A prior search is not required: an uncached ID is checked against the provider on first use.
 
 ## Get prices
 
