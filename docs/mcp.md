@@ -65,7 +65,7 @@ Daily price history for one catalog model, or the three starter models when `mod
 
 Returns the same JSON as [`GET /api/v1/prices/history`](./api.md#price-history).
 
-All three tools return their result as one JSON text block. `isError` is `true` when no data is available or the rate limit is reached.
+A prior `search_models` call is not required when you already know the exact catalog ID. A first lookup may use the shared provider request budget. All three tools return their result as one JSON text block. `isError` is `true` when no data is available or the rate limit is reached.
 
 ## Raw JSON-RPC
 

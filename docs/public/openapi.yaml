@@ -45,7 +45,7 @@ paths:
   /api/v1/prices:
     get:
       summary: Get prices
-      description: Cheapest provider quote for one catalog model, or the three starter models when `model` is omitted.
+      description: Cheapest provider quote for one exact catalog model ID, or the three starter models when `model` is omitted. No prior search is required; an uncached ID is checked against the provider.
       operationId: getPrices
       parameters:
         - name: model
@@ -62,14 +62,17 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Limited" }
         "503":
-          description: No quote available right now
+          description: No quote or catalog available right now
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/Prices" }
+              schema:
+                oneOf:
+                  - { $ref: "#/components/schemas/Prices" }
+                  - { $ref: "#/components/schemas/Error" }
   /api/v1/prices/history:
     get:
       summary: Get daily price history
-      description: Up to 400 days for a catalog model, or the starter models if omitted. The first request may seed history upstream.
+      description: Up to 400 days for an exact catalog model ID, or the starter models if omitted. No prior search is required. The first request may seed history upstream.
       operationId: getPriceHistory
       parameters:
         - name: model
@@ -85,6 +88,7 @@ paths:
               schema: { $ref: "#/components/schemas/PriceHistory" }
         "404": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Limited" }
+        "503": { $ref: "#/components/responses/Error" }
 components:
   schemas:
     PriceHistory:

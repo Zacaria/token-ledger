@@ -350,7 +350,92 @@ class StackTests(unittest.TestCase):
             for _ in range(2):
                 response = client.get("/api/prices", {"model": model})
                 self.assertEqual(response.json()["offers"][0]["id"], model)
+            self.assertEqual(fetch.call_count, 3)
+
+    def test_first_call_prices_unsearched_catalog_model(self):
+        model = "openai/gpt-oss-20b"
+        client = Client()
+        with patch("ledger.provider.httpx.get", wraps=httpx.get) as fetch:
+            response = client.get("/api/v1/prices", {"model": model})
+            self.assertEqual(response.status_code, 200, response.content)
+            self.assertEqual(response.json()["offers"][0]["id"], model)
             self.assertEqual(fetch.call_count, 2)
+
+    def test_first_call_history_and_mcp_resolve_unsearched_model(self):
+        model = "openai/gpt-oss-20b"
+        client = Client()
+        for endpoint in ("/api/prices/history", "/api/v1/prices/history"):
+            with self.subTest(endpoint=endpoint):
+                CatalogSearch.objects.all().delete()
+                response = client.get(endpoint, {"model": model})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()["models"][0]["id"], model)
+        for tool in ("get_prices", "get_price_history"):
+            with self.subTest(tool=tool):
+                CatalogSearch.objects.all().delete()
+                response = client.post(
+                    "/mcp",
+                    {
+                        "jsonrpc": "2.0",
+                        "id": 1,
+                        "method": "tools/call",
+                        "params": {"name": tool, "arguments": {"model": model}},
+                    },
+                    content_type="application/json",
+                )
+                result = response.json()["result"]
+                self.assertFalse(result["isError"], result)
+                data = json.loads(result["content"][0]["text"])
+                self.assertEqual(
+                    data["offers" if tool == "get_prices" else "models"][0]["id"], model
+                )
+
+    def test_first_call_exact_match_and_truncated_catalog(self):
+        model = "openai/gpt-oss-20b"
+        CatalogSearch.objects.create(
+            term="",
+            result={
+                "count": 100,
+                "models": [{"id": f"other/model-{n}", "name": "Other"} for n in range(50)],
+                "stale": False,
+            },
+            refresh_after=timezone.now() + TTL,
+        )
+        client = Client()
+        self.assertEqual(client.get("/api/prices", {"model": model}).status_code, 200)
+        # A substring is not an exact catalog ID even when search finds a real model.
+        self.assertEqual(client.get("/api/prices", {"model": "gpt-oss-20b"}).status_code, 404)
+        self.assertEqual(
+            client.get("/api/v1/prices/history", {"model": "no-such-model"}).status_code, 404
+        )
+
+    def test_incomplete_or_stale_search_miss_is_not_a_404(self):
+        client = Client()
+        for result in (
+            {"count": 51, "models": [], "stale": False},
+            {"count": 0, "models": [], "stale": True},
+        ):
+            with (
+                self.subTest(result=result),
+                patch("ledger.reads.search_catalog", return_value=result),
+            ):
+                self.assertEqual(
+                    client.get("/api/v1/prices", {"model": "missing"}).status_code, 503
+                )
+                self.assertEqual(
+                    client.get("/api/v1/prices/history", {"model": "missing"}).status_code, 503
+                )
+
+    def test_unsearched_lookup_respects_budget_and_catalog_outage(self):
+        model = "openai/gpt-oss-20b"
+        client = Client()
+        RequestBudget.objects.create(pk=1, recent=[timezone.now().timestamp()] * 16)
+        with patch("ledger.provider.httpx.get") as fetch:
+            self.assertEqual(client.get("/api/v1/prices", {"model": model}).status_code, 429)
+            fetch.assert_not_called()
+        RequestBudget.objects.all().delete()
+        with patch("ledger.provider.httpx.get", side_effect=httpx.ConnectError("offline")):
+            self.assertEqual(client.get("/api/v1/prices", {"model": model}).status_code, 503)
 
     def test_budget_is_shared_by_search_and_quote(self):
         RequestBudget.objects.create(pk=1, recent=[timezone.now().timestamp()] * 16)
