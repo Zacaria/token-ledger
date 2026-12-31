@@ -73,4 +73,8 @@ Routes, limits and client setup: [HTTP API](docs/api.md) Â· [MCP](docs/mcp.md) Â
 
 Every change goes through a pull request; `main` only accepts squash merges with the `Linux` and `Windows` checks green. The team workflow (in French), the test commands and the native setup are in [CONTRIBUTING.md](CONTRIBUTING.md). Rules for coding agents: [AGENTS.md](AGENTS.md).
 
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=Zacaria/token-ledger)](https://github.com/Zacaria/token-ledger/graphs/contributors)
+
 <div align="center"><sub>Pricing data by <a href="https://inferindex.dev/api">InferIndex</a>.</sub></div>
