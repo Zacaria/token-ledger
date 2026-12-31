@@ -221,6 +221,7 @@ export default function App() {
                     </div>
                     {ranked.map(({ offer, cost }) => (
                       <button
+                        type="button"
                         key={offer.id}
                         className="bar-row"
                         aria-label={"Inspect " + offer.name}
@@ -274,6 +275,7 @@ export default function App() {
                           <tr key={offer.id} className={active.id === offer.id ? "active" : ""}>
                             <td>
                               <button
+                                type="button"
                                 className="model-btn"
                                 onClick={() => setSelected(offer.id)}
                                 aria-pressed={active.id === offer.id}

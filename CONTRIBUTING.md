@@ -61,7 +61,18 @@ Publish GitHub releases with generated release notes:
 gh release create <tag> --generate-notes
 ```
 
-## Commit messages and PR titles
+## Commit messages, PR titles and lint
+
+Every pull request is checked for its title, every commit message and the code (Ruff for Python, Biome for JavaScript, TypeScript, CSS and SVG).
+
+Run the code checks from the repo root:
+
+```sh
+npx --yes @biomejs/biome@2.6.12 lint .
+cd backend && uv run --frozen ruff check . && uv run --frozen ruff format --check .
+```
+
+Optional: with [lefthook](https://lefthook.dev/) installed, `lefthook install` runs the commit message and code checks on every commit and push.
 
 Use Conventional Commits: `type(scope)!: description` (scope and `!` are optional; the description must not be empty).
 Types: `feat`, `fix`, `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`, `revert`.
@@ -72,9 +83,9 @@ Examples: `feat: add model search`, `fix: correct pricing`.
 L'équipe travaille avec GitHub Copilot, sans connaissance de Git en ligne de commande. Une règle : **on ne modifie jamais `main` directement**. Chaque changement passe par une demande de fusion (pull request).
 
 1. **Décrire le besoin.** Ouvrez une issue (onglet *Issues* › *New issue*) avec ce que vous voulez voir changer. Vous pouvez l'assigner à Copilot, qui prépare lui-même la pull request.
-2. **Ou faire le changement vous-même.** Sur github.com, ouvrez le fichier, cliquez sur le crayon, modifiez, puis *Commit changes…* › *Create a new branch for this commit and start a pull request*. Dans VS Code, demandez à Copilot Chat : « crée une branche, fais le changement et ouvre une pull request ».
+2. **Ou faire le changement vous-même.** Sur github.com, ouvrez le fichier, cliquez sur le crayon, modifiez, puis *Commit changes…*, écrivez un message comme `docs: corriger le guide`, puis *Create a new branch for this commit and start a pull request*. Dans VS Code, demandez à Copilot Chat : « crée une branche, fais le changement et ouvre une pull request ».
 3. **Remplir la pull request.** Le modèle demande trois choses : ce qui change, comment le vérifier, et une case à cocher par point de contrôle.
-4. **Attendre les vérifications.** Deux contrôles automatiques tournent seuls : `Linux` et `Windows` (5 à 15 minutes). Codex relit aussi la pull request et laisse ses remarques ; marquez chacune *Resolve conversation* une fois traitée. Pour une nouvelle relecture après des changements, commentez `@codex review`. Une croix rouge ? Ouvrez *Details*, ou demandez à Copilot dans la pull request : « corrige l'échec de la CI ».
-5. **Fusionner.** Quand les deux contrôles sont verts, cliquez sur *Squash and merge*. La branche est supprimée automatiquement.
+4. **Attendre les vérifications.** Les contrôles tournent seuls : `Linux` et `Windows` (5 à 15 minutes), puis le titre, les messages de commit et le code. Codex relit aussi la pull request et laisse ses remarques ; marquez chacune *Resolve conversation* une fois traitée. Pour une nouvelle relecture après des changements, commentez `@codex review`. Une croix rouge ? Ouvrez *Details*, ou demandez à Copilot dans la pull request : « corrige l'échec de la CI ».
+5. **Fusionner.** Quand tous les contrôles sont verts, cliquez sur *Squash and merge*. La branche est supprimée automatiquement.
 
 Les instructions détaillées pour les agents (structure, commandes, règles) sont dans `.github/copilot-instructions.md`.
