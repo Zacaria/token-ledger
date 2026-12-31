@@ -53,6 +53,14 @@ Set these variables (PowerShell: `$env:APP_ENV="test"`, and so on):
 5. Browser tests: set `RELEASE_SCHEMA=ledger_local`, then in `backend/` run `uv run python migrate.py` and `uv run python manage.py runserver 127.0.0.1:8000`; in `frontend/` run `npx playwright install chromium` and `npm run e2e`.
 
 
+## Releases
+
+Publish GitHub releases with generated release notes:
+
+```sh
+gh release create <tag> --generate-notes
+```
+
 ## Contribuer
 
 L'équipe travaille avec GitHub Copilot, sans connaissance de Git en ligne de commande. Une règle : **on ne modifie jamais `main` directement**. Chaque changement passe par une demande de fusion (pull request).
