@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.utils.crypto import salted_hmac
 
 from .models import PublicBudget
+from .usage import count
 
 
 def retry_after(peer):
@@ -48,6 +49,10 @@ def public_limits(get_response):
             )
         else:
             response = get_response(request)
+        # /api/v1 alone is the discovery page, and /api/ serves the web app itself.
+        if request.path.startswith("/api/v1/") and request.method == "GET":
+            if response.status_code == 200:
+                count(request, "api")
         if request.path.startswith("/api/v1"):
             response["Access-Control-Allow-Origin"] = "*"
             response["Access-Control-Expose-Headers"] = "Retry-After"

@@ -9,8 +9,9 @@ For running and testing locally, see [CONTRIBUTING.md](CONTRIBUTING.md).
 3. [Shared data (`ledger_shared`)](#shared-data-ledger_shared)
 4. [Retire an old release](#retire-an-old-release)
 5. [Request limits](#request-limits)
-6. [Host on Railway](#host-on-railway)
-7. [Release on AWS](#release-on-aws)
+6. [Usage counting](#usage-counting)
+7. [Host on Railway](#host-on-railway)
+8. [Release on AWS](#release-on-aws)
 
 ## How releases are isolated
 
@@ -99,6 +100,14 @@ The public API (`/api/v1`), the app's `/api` routes and MCP share fixed-window l
 
 `/api/v1` lists the live values.
 
+## Usage counting
+
+Set `USAGE_URL` on the web service to count public calls. Production uses `https://havesome-feedback.havesomecode.io/v1/usage`. Unset (local, CI, your own copy), nothing is sent.
+
+- Counted: a successful `GET /api/v1/…` route (not the `/api/v1` index) and a successful MCP tool call. The web app's own `/api/…` requests are not.
+- Skipped: callers naming themselves a bot, crawler, spider, probe or scanner, and browser names sent without the `Sec-Fetch-Site` header real browsers add.
+- Sent: the project name and whether it was HTTP or MCP. No address, no User-Agent, no model name.
+
 ## Host on Railway
 
 One Railway project runs the app container and a private PostgreSQL. The image already contains the React build, so one Railway domain serves the UI, API and assets. Running locally or on Railway creates no AWS resources.
@@ -117,6 +126,7 @@ Railway bills the app, database, volume and egress against your plan. Check rema
    | `DB_USER` | `${{Postgres.PGUSER}}` |
    | `DB_PASSWORD` | `${{Postgres.PGPASSWORD}}` |
    | `DJANGO_SECRET_KEY`, `RUNTIME_PASSWORD` | Two independent random secrets |
+   | `USAGE_URL` | Optional, see [Usage counting](#usage-counting) |
 
 3. **Release.** A GitHub-linked deploy gets `RAILWAY_GIT_COMMIT_SHA` automatically. For a CLI upload, set `RELEASE_SCHEMA=ledger_<full-tested-commit-sha>` and upload the clean, tested checkout. `railway.json` builds the Dockerfile, runs migrations before deploy, starts Gunicorn and checks `/healthz`. Use manual deploys (or turn off auto-deploy) so releases stay deliberate. [Pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command)
 4. **Check.** Generate a Railway domain. Search a model, add it, confirm the estimate says **Provider prices**, and that `/healthz` returns 200. The Railway hostname is allowed automatically. [Public networking](https://docs.railway.com/networking/public-networking)

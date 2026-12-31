@@ -273,6 +273,37 @@ class StackTests(unittest.TestCase):
             client.post("/mcp", "x" * 16385, content_type="application/json").status_code, 413
         )
 
+    @override_settings(USAGE_URL="https://usage.invalid/v1/usage")
+    def test_public_calls_are_counted_without_robots(self):
+        from ledger.usage import sender
+
+        def call(agent, **headers):
+            client = Client(headers={"User-Agent": agent, **headers})
+            client.get("/api/v1")  # discovery
+            client.get("/api/prices", {"model": MODEL})  # the web app
+            client.get("/api/v1/prices", {"model": "unknown"})  # not answered
+            client.get("/api/v1/prices", {"model": MODEL})
+            client.post(
+                "/mcp",
+                {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "tools/call",
+                    "params": {"name": "get_prices", "arguments": {"model": MODEL}},
+                },
+                content_type="application/json",
+            )
+
+        with patch("ledger.usage.httpx.post") as post:
+            call("mcp-observatory-probe/1.0")
+            call("Mozilla/5.0 (Windows NT 10.0) Chrome/150")  # scanner posing as a browser
+            call("python-httpx/0.28")
+            call("Mozilla/5.0 Chrome/150", **{"Sec-Fetch-Site": "cross-site"})
+            sender.submit(lambda: None).result()
+        sent = [c.kwargs["json"] for c in post.call_args_list]
+        self.assertEqual([e["code"] for e in sent], ["api", "mcp", "api", "mcp"])
+        self.assertEqual(set(sent[0]), {"project", "event", "version", "os", "code", "label"})
+
     @override_settings(PUBLIC_PEER_PER_MINUTE=2, PUBLIC_TOTAL_PER_MINUTE=3, PUBLIC_TOTAL_PER_DAY=4)
     def test_shared_public_limits(self):
         client = Client()
