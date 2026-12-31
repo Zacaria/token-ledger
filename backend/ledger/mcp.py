@@ -6,6 +6,7 @@ from django.http import HttpResponse, JsonResponse
 
 from .provider import BudgetExceeded
 from .reads import read_history, read_models, read_prices
+from .usage import count
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
 TOOLS = {
@@ -110,6 +111,8 @@ def mcp(request):
                 {"error": "Provider request budget reached.", "retry_after_seconds": 60},
                 429,
             )
+        if status == 200:
+            count(request, "mcp")
         result = {"content": [{"type": "text", "text": json.dumps(data)}], "isError": status != 200}
     else:
         return error(rid, -32601, "Method not found.")

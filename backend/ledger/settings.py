@@ -71,3 +71,5 @@ PUBLIC_PEER_PER_MINUTE = int(
 )
 PUBLIC_TOTAL_PER_MINUTE = int(os.getenv("PUBLIC_TOTAL_PER_MINUTE", "120"))
 PUBLIC_TOTAL_PER_DAY = int(os.getenv("PUBLIC_TOTAL_PER_DAY", "2500"))
+# Where anonymous call counts are sent; empty counts nothing.
+USAGE_URL = os.getenv("USAGE_URL", "")
