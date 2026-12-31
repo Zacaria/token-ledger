@@ -2,6 +2,8 @@
 
 How to run, test and change Token Ledger. Product overview: [README](README.md). Rules for coding agents: [AGENTS.md](AGENTS.md). Deployment: [DEPLOY.md](DEPLOY.md).
 
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md) and report vulnerabilities via the [security policy](SECURITY.md).
+
 ## Run locally
 
 Works on Windows, macOS and Linux. Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose v2).
@@ -55,10 +57,18 @@ Set these variables (PowerShell: `$env:APP_ENV="test"`, and so on):
 
 ## Releases
 
-Publish GitHub releases with generated release notes:
+Update the version in `server.json`, then generate the new changelog entry (replace `1.0.1` with the release version):
 
 ```sh
-gh release create <tag> --generate-notes
+printf '{"version":"1.0.1"}\n' > "$TMPDIR/token-ledger-version.json"
+npx --yes --package conventional-changelog@8.1.3 --package conventional-changelog-conventionalcommits@10.4.3 \
+  conventional-changelog -p conventionalcommits -c "$TMPDIR/token-ledger-version.json" -i CHANGELOG.md -s
+```
+
+Review and merge the version and changelog changes, then publish the release with generated notes:
+
+```sh
+gh release create v1.0.1 --generate-notes
 ```
 
 ## Commit messages, PR titles and lint
