@@ -46,6 +46,7 @@ export function CatalogPicker({
   const term = draft.trim().toLowerCase()
   const full = base && base.count === base.models.length
   const query = base && !full && open && !selectedOnly ? term : ""
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the Retry button bumps `retry` to run the search again
   useEffect(() => {
     setSearchError("")
     if (!query && base) return
@@ -197,7 +198,10 @@ export function CatalogPicker({
               ))}
               {searchError ? (
                 <div role="status">
-                  {searchError} <button onClick={() => setRetry((r) => r + 1)}>Retry</button>
+                  {searchError}{" "}
+                  <button type="button" onClick={() => setRetry((r) => r + 1)}>
+                    Retry
+                  </button>
                 </div>
               ) : !selectedOnly && (!base || (query && page?.term !== query)) ? (
                 <p role="status">Searching…</p>
