@@ -1,3 +1,5 @@
+<!-- PR title: Conventional Commits, e.g. feat: add model search or fix: correct pricing. -->
+
 ## Quoi
 
 <!-- En une ou deux phrases : ce qui change pour l'utilisateur. -->
