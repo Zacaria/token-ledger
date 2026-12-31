@@ -6,9 +6,9 @@ export default defineConfig({
   base: "/docs/",
   themeConfig: {
     nav: [
-      { text: "App", link: "https://token-ledger.havesomecode.io/" },
-      { text: "Swagger", link: "https://token-ledger.havesomecode.io/docs/swagger.html" },
-      { text: "MCP inspector", link: "https://token-ledger.havesomecode.io/inspector/" },
+      { text: "App", link: "pathname:///", target: "_self" },
+      { text: "Swagger", link: "pathname:///docs/swagger.html", target: "_self" },
+      { text: "MCP inspector", link: "pathname:///inspector/", target: "_self" },
     ],
     sidebar: [
       { text: "Start", link: "/" },
