@@ -158,6 +158,51 @@ class StackTests(unittest.TestCase):
             400,
         )
 
+    def test_first_history_read_fetches_quote_and_history_once(self):
+        client = Client()
+        with patch("ledger.provider.httpx.get", wraps=httpx.get) as fetch:
+            first = client.get("/api/v1/prices/history", {"model": MODEL})
+            self.assertEqual(first.status_code, 200)
+            model = first.json()["models"][0]
+            self.assertGreater(len(model["points"]), 1)
+            self.assertIsNotNone(model["change"])
+            again = client.get("/api/v1/prices/history", {"model": MODEL})
+            self.assertEqual(again.json(), first.json())
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_first_mcp_history_read_needs_no_price_call(self):
+        response = Client().post(
+            "/mcp",
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {"name": "get_price_history", "arguments": {"model": MODEL}},
+            },
+            content_type="application/json",
+        )
+        result = response.json()["result"]
+        self.assertFalse(result["isError"], result)
+        data = json.loads(result["content"][0]["text"])
+        self.assertGreater(len(data["models"][0]["points"]), 1)
+
+    def test_history_keeps_recorded_points_when_quote_budget_is_exhausted(self):
+        from datetime import timedelta
+
+        from shared.models import PricePoint
+
+        yesterday = timezone.now().date() - timedelta(days=1)
+        PricePoint.objects.using("shared").create(
+            model_id=MODEL, day=yesterday, provider="fixture", input=1, output=2
+        )
+        RequestBudget.objects.create(pk=1, recent=[timezone.now().timestamp()] * 16)
+        with patch("ledger.provider.httpx.get") as fetch:
+            response = Client().get("/api/v1/prices/history", {"model": MODEL})
+            fetch.assert_not_called()
+        self.assertEqual(response.status_code, 200)
+        points = response.json()["models"][0]["points"]
+        self.assertEqual([point["day"] for point in points], [yesterday.isoformat()])
+
     def test_daily_history_and_seed(self):
         from datetime import timedelta
 

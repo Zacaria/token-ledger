@@ -75,11 +75,16 @@ def read_history(model=None):
     result = []
     today = timezone.now().date()
     for model_id, name in models.items():
+        history = PricePoint.objects.using("shared").filter(model_id=model_id)
+        if not history.filter(day=today).exists():
+            # Seeding older prices needs the provider from today's quote.
+            try:
+                cached_quote(model_id, name)
+            except BudgetExceeded:
+                pass
         seed_history(model_id, today)
         rows = list(
-            PricePoint.objects.using("shared")
-            .filter(model_id=model_id, day__gte=today - timedelta(days=399), day__lte=today)
-            .order_by("day")
+            history.filter(day__gte=today - timedelta(days=399), day__lte=today).order_by("day")
         )
         points = [
             {

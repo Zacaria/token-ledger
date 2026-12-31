@@ -64,6 +64,8 @@ Daily price history for one catalog model, or the three starter models when `mod
 | `model` | string, ≤ 255 chars, a catalog `id` | no |
 
 Returns the same JSON as [`GET /api/v1/prices/history`](./api.md#price-history).
+You can call this tool before `get_prices`. It can fetch a quote and older prices within the
+shared provider budget. If the budget runs out, it returns any points already recorded.
 
 A prior `search_models` call is not required when you already know the exact catalog ID. A first lookup may use the shared provider request budget. All three tools return their result as one JSON text block. `isError` is `true` when no data is available or the rate limit is reached.
 

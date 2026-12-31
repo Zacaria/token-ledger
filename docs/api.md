@@ -60,7 +60,10 @@ curl 'https://token-ledger.havesomecode.io/api/v1/prices/history?model=deepseek/
 | `points` | One per day: `day`, `provider`, `input`, `cache_read` (nullable), `output` |
 | `change` | `input_pct` and `output_pct`: last rate vs. first, in percent (`null` when the first rate is 0). `change` is `null` with fewer than two points. |
 
-The first request for a model can fetch older history from the source once. If that fails, you still get the days already recorded.
+You can request history before requesting prices. If today's point is missing, the service checks
+the quote cache and may fetch a current quote to identify the provider for older prices.
+Both requests share the provider budget. If it runs out or the source is unavailable, you still
+get the days already recorded, which can be an empty list.
 
 ## Status codes
 
