@@ -26,3 +26,10 @@ export function historyLabel(points: CostPoint[]) {
   if (!pct) return `No change since ${date(first.day)}`
   return `${pct < 0 ? "−" : "+"}${Math.abs(pct)}% since ${date(first.day)}`
 }
+
+export function historyX(points: CostPoint[]) {
+  if (!points.length) return []
+  const dates = points.map(({ day }) => Date.parse(day))
+  const span = dates[dates.length - 1] - dates[0]
+  return dates.map((date) => (span === 0 ? 50 : 2 + ((date - dates[0]) * 96) / span))
+}

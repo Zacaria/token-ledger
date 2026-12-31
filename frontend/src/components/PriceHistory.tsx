@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { Activity } from "lucide-react"
 import { money, type Offer, type Workload } from "../lib/estimate"
-import { historyCosts, historyLabel, type HistoryPoint } from "../lib/history"
+import { historyCosts, historyLabel, historyX, type HistoryPoint } from "../lib/history"
 
 // One request per model for the whole page, shared by every mount.
 const loads = new Map<string, Promise<HistoryPoint[]>>()
@@ -47,12 +47,10 @@ export function PriceHistory({ offer, work }: { offer: Offer; work: Workload }) 
   const valid = costs.every((x): x is number => x !== null)
   const min = valid && costs.length ? Math.min(...costs) : 0
   const max = valid && costs.length ? Math.max(...costs) : 0
+  const x = historyX(points)
   const coords = valid
     ? costs
-        .map(
-          (cost, i) =>
-            `${points.length === 1 ? 50 : 2 + (i * 96) / (points.length - 1)},${max === min ? 25 : 46 - ((cost - min) * 42) / (max - min)}`,
-        )
+        .map((cost, i) => `${x[i]},${max === min ? 25 : 46 - ((cost - min) * 42) / (max - min)}`)
         .join(" ")
     : ""
   return (
