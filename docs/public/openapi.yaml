@@ -8,7 +8,10 @@ info:
     for the whole service, shared with the MCP endpoint. Over a limit you get HTTP 429 with
     `Retry-After` in seconds.
 servers:
+  - url: /
+    description: Current host
   - url: https://token-ledger.havesomecode.io
+    description: Hosted instance
 paths:
   /api/v1:
     get:
