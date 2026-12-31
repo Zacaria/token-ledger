@@ -35,6 +35,7 @@ export default function App() {
   const [data, setData] = useState<Prices>()
   const [defaults, setDefaults] = useState<"loading" | "ready" | "error">("loading")
   const [shareId] = useState(() => shareIdFrom(location.pathname))
+  const [missingShared, setMissingShared] = useState<string[]>([])
   const [shareStatus, setShareStatus] = useState<"loading" | "ready" | "expired" | "error">(
     shareId ? "loading" : "ready",
   )
@@ -61,26 +62,24 @@ export default function App() {
         return
       }
       let combined: Prices | undefined
+      const missing = new Set(result.share.models)
       for (const id of result.share.models) {
         try {
           const prices = await loadPrices(id)
-          if (prices.offers.length)
-            combined = {
-              ...prices,
-              offers: [
-                ...(combined?.offers ?? []),
-                ...prices.offers.filter((offer) => offer.id === id),
-              ],
-            }
+          const offer = prices.offers.find((row) => row.id === id)
+          if (!offer) continue
+          combined = { ...prices, offers: [...(combined?.offers ?? []), offer] }
+          missing.delete(id)
         } catch {
           // A missing quote should not prevent the remaining models loading.
         }
       }
       if (abort.signal.aborted) return
       setData(combined)
+      setMissingShared([...missing])
       setWork(result.share.workload)
       setSelected(result.share.selected ?? "")
-      setDefaults(combined?.offers.length ? "ready" : "error")
+      setDefaults("ready")
       setShareStatus("ready")
     }
     if (shareId) void loadShared(shareId)
@@ -90,6 +89,7 @@ export default function App() {
   const reduced = useReducedMotion()
   function addModel(prices: Prices) {
     const offer = prices.offers[0]
+    setMissingShared((missing) => missing.filter((id) => id !== offer.id))
     setData((previous) => ({
       ...prices,
       offers: [...(previous?.offers ?? []).filter((row) => row.id !== offer.id), offer],
@@ -172,6 +172,7 @@ export default function App() {
               onRemove={removeModel}
               onReplace={(prices) => {
                 setSelected("")
+                setMissingShared([])
                 setData(prices)
                 setDefaults("ready")
               }}
@@ -183,17 +184,26 @@ export default function App() {
                 <section className="empty-comparison">
                   <h2>Compare model rates</h2>
                   <p role="status">
-                    {defaults === "loading"
-                      ? "Loading starter prices…"
-                      : defaults === "error"
-                        ? "Starter prices are unavailable. Add a model from the catalog to try its quote."
-                        : "Add a model from the catalog to estimate its monthly cost."}
+                    {missingShared.length
+                      ? "No prices are available for this shared comparison. Add a model from the catalog to try its quote."
+                      : defaults === "loading"
+                        ? "Loading starter prices…"
+                        : defaults === "error"
+                          ? "Starter prices are unavailable. Add a model from the catalog to try its quote."
+                          : "Add a model from the catalog to estimate its monthly cost."}
                   </p>
                 </section>
                 <WorkloadForm work={work} onChange={setWork} />
               </div>
             ) : (
               <>
+                {missingShared.length > 0 && (
+                  <p className="notice" role="status">
+                    Prices are unavailable for {missingShared.length}{" "}
+                    {missingShared.length === 1 ? "model" : "models"} in this shared comparison. New
+                    links include only the models shown.
+                  </p>
+                )}
                 <section className="summary" aria-label="Monthly estimate">
                   <div className="total">
                     <div className="eyebrow">

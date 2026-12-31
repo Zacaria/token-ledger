@@ -2,6 +2,8 @@ import { expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import App from "../src/App"
+import { initialWorkload } from "../src/lib/estimate"
+
 it("shows an expired link without loading starter prices", async () => {
   window.history.pushState({}, "", "/c/abc")
   const fetcher = vi.fn().mockResolvedValue({ ok: false, status: 410 })
@@ -19,6 +21,52 @@ it("shows an expired link without loading starter prices", async () => {
     window.history.pushState({}, "", "/")
   }
 })
+
+function openSharedComparison(offers: { id: string; name: string }[]) {
+  const share = { models: ["a", "b"], selected: "a", workload: initialWorkload }
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (url === "/api/comparisons/abc") return { ok: true, json: async () => share }
+    if (url === "/api/prices?model=a") return { ok: false }
+    if (url === "/api/prices?model=b")
+      return { ok: true, json: async () => ({ source: "fixture", offers }) }
+    return { ok: false }
+  })
+  window.history.pushState({}, "", "/c/abc")
+  try {
+    render(<App />)
+  } finally {
+    window.history.pushState({}, "", "/")
+  }
+}
+
+it("reports a missing shared model and shows the next available quote", async () => {
+  const offer = {
+    id: "b",
+    name: "Model B",
+    provider: "Provider B",
+    input: 1,
+    output: 2,
+    cache_read: null,
+    checked_at: "2026-12-01T00:00:00Z",
+    stale: false,
+  }
+  openSharedComparison([offer])
+  expect(await screen.findByRole("button", { name: "Inspect Model B" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  )
+  expect(screen.getByRole("status")).toHaveTextContent("1 model in this shared comparison")
+})
+
+it.each([{ offers: [] }, { offers: [{ id: "other", name: "Unrelated" }] }])(
+  "reports when no shared prices are available given $offers",
+  async ({ offers }) => {
+    openSharedComparison(offers)
+    const message = await screen.findByText(/No prices are available for this shared comparison/)
+    expect(message).toHaveAttribute("role", "status")
+    expect(screen.queryByText(/Starter prices/)).toBeNull()
+  },
+)
 
 it("recovers from catalog and quote failures, then validates the workload locally", async () => {
   const fetcher = vi
