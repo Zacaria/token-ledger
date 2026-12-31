@@ -22,7 +22,7 @@ API (`/api/v1/…`), an MCP endpoint (`/mcp`) and the VitePress docs (`/docs/`).
 | `inspector/` | Build of the MCP Inspector web client served at `/inspector/` |
 | `mock/` | Fixture server replaying recorded InferIndex answers (`mock/snapshots/`) |
 | `contracts/` | JSON schemas the tests check answers against |
-| `infra/`, `.github/workflows/release.yml`, `scripts/release.sh`, `railway.json` | Deployment, explained in `DEPLOY.md` |
+| `infra/`, `.github/workflows/release.yml`, `scripts/release.sh` | Deployment, explained in `DEPLOY.md` |
 
 ## Commands
 
@@ -44,5 +44,5 @@ API (`/api/v1/…`), an MCP endpoint (`/mcp`) and the VitePress docs (`/docs/`).
 6. Code must run on Windows and Linux: `pathlib` for paths, no shell-only steps in app or test
    code, LF line endings (`.gitattributes` enforces them).
 7. Never commit secrets, `.env` files or personal data. The repository is public.
-8. Leave deployment files (`infra/`, `release.yml`, `scripts/release.sh`, `railway.json`) alone
+8. Leave deployment files (`infra/`, `release.yml`, `scripts/release.sh`) alone
    unless the issue asks for it.

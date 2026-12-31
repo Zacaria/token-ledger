@@ -128,9 +128,20 @@ Railway bills the app, database, volume and egress against your plan. Check rema
    | `DJANGO_SECRET_KEY`, `RUNTIME_PASSWORD` | Two independent random secrets |
    | `USAGE_URL` | Optional, see [Usage counting](#usage-counting) |
 
-3. **Release.** A GitHub-linked deploy gets `RAILWAY_GIT_COMMIT_SHA` automatically. For a CLI upload, set `RELEASE_SCHEMA=ledger_<full-tested-commit-sha>` and upload the clean, tested checkout. `railway.json` builds the Dockerfile, runs migrations before deploy, starts Gunicorn and checks `/healthz`. Use manual deploys (or turn off auto-deploy) so releases stay deliberate. [Pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command)
-4. **Check.** Generate a Railway domain. Search a model, add it, confirm the estimate says **Provider prices**, and that `/healthz` returns 200. The Railway hostname is allowed automatically. [Public networking](https://docs.railway.com/networking/public-networking)
-5. **Roll back.** Restore the previous Railway deployment; its schema is still there. Railway switches traffic only after the health check passes, so the serving schema is the last healthy one. Remove old schemas after the rollback window with `railway ssh -s web -- python retire.py ledger_<old-sha>`. Rehearse once on the demo environment.
+3. **Service settings.** Set these in the web service's **Settings** tab; no file in the repository carries them. Without the pre-deploy command, a release starts on a schema that was never created.
+
+   | Setting | Value |
+   | --- | --- |
+   | Builder | Dockerfile, path `Dockerfile` |
+   | Pre-deploy command | `python migrate.py` |
+   | Start command | `sh railway-web.sh` |
+   | Healthcheck path | `/healthz` |
+   | Healthcheck timeout | 90 seconds |
+   | Replicas | 1 |
+
+4. **Release.** A GitHub-linked deploy gets `RAILWAY_GIT_COMMIT_SHA` automatically. For a CLI upload, set `RELEASE_SCHEMA=ledger_<full-tested-commit-sha>` and upload the clean, tested checkout. Railway builds the Dockerfile, runs migrations before deploy, starts Gunicorn and checks `/healthz`. Use manual deploys (or turn off auto-deploy) so releases stay deliberate. [Pre-deploy commands](https://docs.railway.com/deployments/pre-deploy-command)
+5. **Check.** Generate a Railway domain. Search a model, add it, confirm the estimate says **Provider prices**, and that `/healthz` returns 200. The Railway hostname is allowed automatically. [Public networking](https://docs.railway.com/networking/public-networking)
+6. **Roll back.** Restore the previous Railway deployment; its schema is still there. Railway switches traffic only after the health check passes, so the serving schema is the last healthy one. Remove old schemas after the rollback window with `railway ssh -s web -- python retire.py ledger_<old-sha>`. Rehearse once on the demo environment.
 
 ### Custom domain and Cloudflare
 
