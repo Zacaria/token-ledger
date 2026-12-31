@@ -231,6 +231,26 @@ class StackTests(unittest.TestCase):
             ).json()["result"]["protocolVersion"],
             "2025-11-25",
         )
+        legacy = client.post(
+            "/mcp",
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "initialize",
+                "params": {"protocolVersion": "2025-03-26"},
+            },
+            content_type="application/json",
+        )
+        self.assertEqual(legacy.status_code, 200)
+        self.assertEqual(legacy.json()["result"]["protocolVersion"], "2025-11-25")
+        obsolete = client.post(
+            "/mcp",
+            {"jsonrpc": "2.0", "id": 5, "method": "ping"},
+            content_type="application/json",
+            headers={"MCP-Protocol-Version": "2025-03-26"},
+        )
+        self.assertEqual(obsolete.status_code, 400)
+        self.assertEqual(obsolete.json()["error"]["code"], -32600)
         self.assertEqual(
             client.post(
                 "/mcp",

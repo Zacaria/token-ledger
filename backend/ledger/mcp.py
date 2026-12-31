@@ -8,7 +8,7 @@ from .provider import BudgetExceeded
 from .reads import read_history, read_models, read_prices
 from .usage import count
 
-VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")
+VERSIONS = ("2025-11-25", "2025-06-18")
 TOOLS = {
     "search_models": ("Search the model catalog by name or model ID.", "search", 100, read_models),
     "get_prices": (
