@@ -10,5 +10,6 @@ test:
 infra-check:
 	./scripts/check-infra.sh
 workflow-check:
-	docker run --rm --network none -v "$(CURDIR)/.github/workflows:/work:ro" -w /work rhysd/actionlint:1.7.7 ci.yml release.yml
+	python3 scripts/test-pr-title.py
+	docker run --rm --network none -v "$(CURDIR)/.github/workflows:/work:ro" -w /work rhysd/actionlint:1.7.7 ci.yml release.yml pr-title.yml
 ci: workflow-check infra-check test

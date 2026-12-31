@@ -61,6 +61,12 @@ Publish GitHub releases with generated release notes:
 gh release create <tag> --generate-notes
 ```
 
+## Commit messages and PR titles
+
+Use Conventional Commits: `type(scope)!: description` (scope and `!` are optional; the description must not be empty).
+Types: `feat`, `fix`, `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`, `revert`.
+Examples: `feat: add model search`, `fix: correct pricing`.
+
 ## Contribuer
 
 L'équipe travaille avec GitHub Copilot, sans connaissance de Git en ligne de commande. Une règle : **on ne modifie jamais `main` directement**. Chaque changement passe par une demande de fusion (pull request).
