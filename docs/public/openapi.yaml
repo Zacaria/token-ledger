@@ -76,7 +76,11 @@ paths:
   /api/v1/prices/history:
     get:
       summary: Get daily price history
-      description: Up to 400 days for an exact catalog model ID, or the starter models if omitted. No prior search is required. The first request may seed history upstream.
+      description: >-
+        Up to 400 days for an exact catalog model ID, or the starter models if omitted.
+        No prior search or price request is required. A missing point for today can trigger
+        a quote lookup before fetching older prices. Both use the shared provider budget.
+        If the budget runs out, already recorded points are still returned.
       operationId: getPriceHistory
       parameters:
         - name: model
