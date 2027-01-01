@@ -56,6 +56,9 @@ footer span {
   display: flex;
   align-items: center;
 }
+footer span {
+  gap: 6px;
+}
 .mast {
   height: 74px;
   border-bottom: 1px solid #cbd1c7;
@@ -100,6 +103,10 @@ footer span {
 }
 .intro {
   margin: 42px 0 25px;
+}
+td {
+  padding: 11px 6px;
+  border-bottom: 1px solid #d6dbd2;
 }
 .eyebrow,
 .pill,
@@ -196,6 +203,19 @@ h1 em {
   margin-left: auto;
   font-size: 9px;
 }
+.track {
+  background: #425a4b;
+  height: 4px;
+  border-radius: 2px;
+}
+.track > div {
+  height: 4px;
+  background: #8fae93;
+  border-radius: 2px;
+}
+.track .chosen {
+  background: #cef18a;
+}
 .bar-row {
   width: 100%;
   text-align: left;
@@ -210,19 +230,6 @@ h1 em {
   justify-content: space-between;
   font-size: 12px;
   margin-bottom: 4px;
-}
-.track {
-  background: #425a4b;
-  height: 4px;
-  border-radius: 2px;
-}
-.track > div {
-  height: 4px;
-  background: #8fae93;
-  border-radius: 2px;
-}
-.track .chosen {
-  background: #cef18a;
 }
 .history {
   margin: 34px 0;
@@ -277,10 +284,6 @@ h1 em {
   border-left: 1px solid #cbd2c5;
   padding-left: 32px;
 }
-.workload .section-head button {
-  color: #4b6545;
-  text-decoration: underline;
-}
 table {
   width: 100%;
   border-collapse: collapse;
@@ -294,10 +297,6 @@ th {
   color: #515e54;
   border-block: 1px solid #c8cfc4;
   padding: 9px 6px;
-}
-td {
-  padding: 11px 6px;
-  border-bottom: 1px solid #d6dbd2;
 }
 .model-btn {
   display: flex;
@@ -332,14 +331,14 @@ td {
   height: 30px;
   padding: 3px;
 }
-.model-btn small .brand-mark {
-  width: 14px;
-  height: 14px;
-}
 .summary .brand-mark {
   background: white;
   padding: 2px;
   border-radius: 4px;
+}
+.model-btn small .brand-mark {
+  width: 14px;
+  height: 14px;
 }
 .active {
   background: #ebf0e2;
@@ -387,9 +386,6 @@ footer {
   justify-content: space-between;
   padding: 18px 0;
   font-size: 11px;
-}
-footer span {
-  gap: 6px;
 }
 @media (max-width: 740px) {
   .shell {
@@ -580,6 +576,10 @@ footer span {
 .picker-actions button {
   background: #f4f6f2;
   justify-content: space-between;
+}
+.workload .section-head button {
+  color: #4b6545;
+  text-decoration: underline;
 }
 .picker-reset {
   grid-column: 1 / -1;

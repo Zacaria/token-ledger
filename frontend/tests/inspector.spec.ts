@@ -4,7 +4,7 @@ test("the MCP inspector link opens the official Inspector connected to /mcp", as
   page,
   baseURL,
 }) => {
-  const origin = new URL(baseURL!).origin
+  const origin = new URL("/", baseURL).origin
   const external: string[] = []
   page.on("request", (request) => {
     const url = new URL(request.url())

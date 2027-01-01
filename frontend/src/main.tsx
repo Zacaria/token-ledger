@@ -7,7 +7,10 @@ import "@fontsource/instrument-serif/latin-400-italic.css"
 import "./style.css"
 import App from "./App"
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")
+if (!root) throw new Error("#root is missing from index.html")
+
+createRoot(root).render(
   <MotionConfig reducedMotion="user">
     <App />
   </MotionConfig>,

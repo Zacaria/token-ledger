@@ -3,7 +3,7 @@ test("compare a quote, edit and validate usage, then reset", async ({ page, base
   const external: string[] = []
   let reads = 0
   page.on("request", (r) => {
-    if (new URL(r.url()).origin !== new URL(baseURL!).origin) external.push(r.url())
+    if (new URL(r.url()).origin !== new URL("/", baseURL).origin) external.push(r.url())
     if (new URL(r.url()).pathname === "/api/prices") reads++
   })
   await page.goto("/")
@@ -17,8 +17,9 @@ test("compare a quote, edit and validate usage, then reset", async ({ page, base
   await expect(history.locator(".sub")).toContainText(/(?:−|\+)\d+% since/)
   const icon = await history.locator(".section-icon svg").boundingBox()
   const title = await history.getByRole("heading").boundingBox()
-  expect(icon!.height).toBeLessThan(30)
-  expect(icon!.y + icon!.height).toBeLessThanOrEqual(title!.y + title!.height)
+  if (!icon || !title) throw new Error("The price history heading is not visible")
+  expect(icon.height).toBeLessThan(30)
+  expect(icon.y + icon.height).toBeLessThanOrEqual(title.y + title.height)
   const cached = page.getByLabel("Cached input (%)")
   await cached.fill("50")
   await expect(panel.locator(".price")).toContainText("$17.40")
