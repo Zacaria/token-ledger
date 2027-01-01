@@ -4,6 +4,8 @@ import { Button } from "./ui/button"
 import { shortDate, validWorkload, type Offer, type Workload } from "../lib/estimate"
 import { createShare } from "../lib/share"
 
+const maxSharedModels = 20
+
 export function ShareButton({
   offers,
   work,
@@ -19,7 +21,7 @@ export function ShareButton({
   const disabled =
     busy ||
     !offers.length ||
-    offers.length > 20 ||
+    offers.length > maxSharedModels ||
     !validWorkload(work) ||
     Object.values(work).some((value) => value.length > 16)
   async function copy() {
@@ -55,6 +57,9 @@ export function ShareButton({
       <Button variant="outline" disabled={disabled} onClick={() => void copy()}>
         <Link size={15} /> Copy link
       </Button>
+      {offers.length > maxSharedModels && (
+        <span role="status">Links can include up to {maxSharedModels} models.</span>
+      )}
       {message && (
         <div className="share-result">
           <span role="status">{message}</span>
