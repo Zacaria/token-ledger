@@ -68,12 +68,12 @@ export function PriceHistory({ offer, work }: { offer: Offer; work: Workload }) 
             ? "Loading history…"
             : historyLabel(points)}
       </p>
-      {coords && (
+      {valid && coords && (
         <svg
           viewBox="0 0 100 50"
           preserveAspectRatio="none"
           role="img"
-          aria-label={`Monthly workload cost from ${money(costs[0]!)} to ${money(costs[costs.length - 1]!)}`}
+          aria-label={`Monthly workload cost from ${money(costs[0])} to ${money(costs[costs.length - 1])}`}
         >
           <polyline
             points={coords}

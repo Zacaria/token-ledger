@@ -73,16 +73,20 @@ gh release create v1.0.1 --generate-notes
 
 ## Commit messages, PR titles and lint
 
-Every pull request is checked for its title, every commit message and the code (Ruff for Python, Biome for JavaScript, TypeScript, CSS and SVG).
+Every pull request is checked for its title, every commit message and the code: Ruff for Python, Biome and Prettier for JavaScript, TypeScript and CSS. The same commit and code checks run again on `main`. A Biome warning fails the check, like an error.
 
 Run the code checks from the repo root:
 
 ```sh
-npx --yes @biomejs/biome@2.6.12 lint .
-cd backend && uv run --frozen ruff check . && uv run --frozen ruff format --check .
+npx --yes @biomejs/biome@2.6.12 lint --error-on-warnings .
+npx --yes prettier@3.6.2 --config frontend/.prettierrc.json --check "**/*.{js,mjs,cjs,jsx,ts,mts,tsx,css}"
+uv run --project backend --frozen ruff check .
+uv run --project backend --frozen ruff format --check .
 ```
 
-Optional: with [lefthook](https://lefthook.dev/) installed, `lefthook install` runs the commit message and code checks on every commit and push.
+To format, replace `--check` with `--write` for Prettier and run `uv run --project backend --frozen ruff format .` for Python.
+
+Optional: with [lefthook](https://lefthook.dev/) installed, `lefthook install` runs the commit message and code checks, TypeScript and actionlint on every commit and push. Commits format the staged files. Changes in `infra/` also need Terraform 1.7.5.
 
 Use Conventional Commits: `type(scope)!: description` (scope and `!` are optional; the description must not be empty).
 Types: `feat`, `fix`, `build`, `chore`, `ci`, `docs`, `style`, `refactor`, `perf`, `test`, `revert`.

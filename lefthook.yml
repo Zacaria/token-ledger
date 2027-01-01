@@ -3,20 +3,42 @@ commit-msg:
     - name: commitlint
       run: npx --yes --package @commitlint/cli@21.3.0 --package @commitlint/config-conventional@21.3.0 commitlint --edit {1}
 pre-commit:
-  parallel: true
   jobs:
     - name: ruff
-      root: backend/
       glob: "*.py"
-      run: uv run --frozen ruff check --force-exclude {staged_files} && uv run --frozen ruff format --check --force-exclude {staged_files}
+      run: uv run --project backend --frozen ruff check --force-exclude {staged_files} && uv run --project backend --frozen ruff format --force-exclude {staged_files}
+      stage_fixed: true
+    - name: prettier
+      glob: "*.{js,mjs,cjs,jsx,ts,mts,tsx,css}"
+      run: npx --yes prettier@3.6.2 --config frontend/.prettierrc.json --write {staged_files}
+      stage_fixed: true
     - name: biome
-      glob: "*.{js,mjs,cjs,jsx,ts,tsx,css,html,svg,json}"
-      run: npx --yes @biomejs/biome@2.6.12 lint --no-errors-on-unmatched {staged_files}
+      glob: "*.{js,mjs,cjs,jsx,ts,mts,tsx,css,html,svg,json}"
+      run: npx --yes @biomejs/biome@2.6.12 lint --error-on-warnings --no-errors-on-unmatched {staged_files}
+    - name: types
+      root: frontend/
+      glob: "*.{ts,tsx,json}"
+      run: npm install --no-save --no-audit --no-fund && npx --no-install tsc --noEmit
+    - name: actionlint
+      glob: ".github/workflows/*.yml"
+      run: uvx --from actionlint-py==1.7.7.23 --with shellcheck-py==0.10.0.1 actionlint
+    - name: terraform
+      glob: "infra/*.{tf,tfvars,hcl}"
+      run: terraform fmt -check -recursive infra
 pre-push:
   parallel: true
   jobs:
     - name: ruff
-      root: backend/
-      run: uv run --frozen ruff check . && uv run --frozen ruff format --check .
+      run: uv run --project backend --frozen ruff check . && uv run --project backend --frozen ruff format --check .
+    - name: prettier
+      run: npx --yes prettier@3.6.2 --config frontend/.prettierrc.json --check "**/*.{js,mjs,cjs,jsx,ts,mts,tsx,css}"
     - name: biome
-      run: npx --yes @biomejs/biome@2.6.12 lint .
+      run: npx --yes @biomejs/biome@2.6.12 lint --error-on-warnings .
+    - name: types
+      root: frontend/
+      run: npm install --no-save --no-audit --no-fund && npx --no-install tsc --noEmit
+    - name: actionlint
+      run: uvx --from actionlint-py==1.7.7.23 --with shellcheck-py==0.10.0.1 actionlint
+    - name: terraform
+      glob: "infra/*.{tf,tfvars,hcl}"
+      run: terraform fmt -check -recursive infra

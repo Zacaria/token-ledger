@@ -9,11 +9,17 @@
     flex-direction: column;
   }
   #root > .h-screen > .flex-1 > .relative:first-child {
+    /* biome-ignore lint/complexity/noImportantStyles: the Inspector sets this as an inline style */
     width: auto !important;
+    /* biome-ignore lint/complexity/noImportantStyles: the Inspector sets this as an inline style */
     max-width: none !important;
     height: auto;
     border-right: 0;
     border-bottom: 1px solid hsl(var(--border));
+  }
+  #root .border-t[style*="height"] .h-full {
+    height: auto;
+    flex-direction: column;
   }
   #root > .h-screen > .flex-1 > .relative:first-child .h-full {
     height: auto;
@@ -36,10 +42,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   #root .border-t[style*="height"] {
+    /* biome-ignore lint/complexity/noImportantStyles: the Inspector sets this as an inline style */
     height: auto !important;
-  }
-  #root .border-t[style*="height"] .h-full {
-    height: auto;
-    flex-direction: column;
   }
 }

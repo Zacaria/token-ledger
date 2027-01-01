@@ -6,7 +6,7 @@ test("share and restore a comparison, then handle an expired link", async ({
   baseURL,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {
-    origin: new URL(baseURL!).origin,
+    origin: new URL("/", baseURL).origin,
   })
   await page.goto("/")
   await expect(page.getByRole("button", { name: /3 of 6 models/ })).toBeVisible()
@@ -24,7 +24,7 @@ test("share and restore a comparison, then handle an expired link", async ({
   await page.goto("/c/doesnotexist0000000000")
   await expect(page.getByRole("heading", { name: "This link has expired" })).toBeVisible()
   await page.getByRole("link", { name: "Start a new comparison" }).click()
-  await expect(page).toHaveURL(new URL("/", baseURL!).href)
+  await expect(page).toHaveURL(new URL("/", baseURL).href)
   await expect(page.getByRole("button", { name: /3 of 6 models/ })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
