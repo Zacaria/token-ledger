@@ -1,4 +1,4 @@
-import { defineConfig } from "vitepress";
+import { defineConfig } from "vitepress"
 
 export default defineConfig({
   title: "Token Ledger",
@@ -17,4 +17,4 @@ export default defineConfig({
     ],
     socialLinks: [],
   },
-});
+})

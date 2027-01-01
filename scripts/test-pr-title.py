@@ -1,11 +1,10 @@
 """Exercise the actual PR-title workflow shell with untrusted titles."""
 
 import os
-from pathlib import Path
 import subprocess
 import textwrap
 import unittest
-
+from pathlib import Path
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/pr-title.yml"
 SCRIPT = textwrap.dedent(WORKFLOW.read_text(encoding="utf-8").split("        run: |\n", 1)[1])

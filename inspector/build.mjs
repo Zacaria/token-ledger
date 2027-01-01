@@ -43,7 +43,9 @@ try {
   // run the preset before the app module reads localStorage, and add the phone layout.
   const indexPath = join(out, "index.html")
   let html = readFileSync(indexPath, "utf8")
-  html = html.replaceAll('"/assets/', `"${BASE}assets/`).replaceAll('"/mcp.svg"', `"${BASE}mcp.svg"`)
+  html = html
+    .replaceAll('"/assets/', `"${BASE}assets/`)
+    .replaceAll('"/mcp.svg"', `"${BASE}mcp.svg"`)
   html = html.replace("<title>MCP Inspector</title>", "<title>MCP Inspector · Token Ledger</title>")
   html = html.replace(
     '<script type="module"',
