@@ -12,7 +12,7 @@ import {
 import { BrandMark } from "./BrandMark"
 import { Button } from "./ui/button"
 import type { Offer, Prices } from "../lib/estimate"
-import { loadPrices } from "../lib/prices"
+import { loadPrices, PriceBudgetError } from "../lib/prices"
 import type { ReactNode } from "react"
 
 type Model = { id: string; name: string }
@@ -98,6 +98,23 @@ export function CatalogPicker({
       setPending(false)
     }
   }
+  async function addMissing(ids: Iterable<string>) {
+    let failed = 0
+    for (const id of ids) {
+      if (selected.has(id)) continue
+      let prices: Prices
+      try {
+        prices = await loadPrices(id)
+      } catch (error) {
+        if (error instanceof PriceBudgetError) throw error
+        failed++
+        continue
+      }
+      if (prices.offers.some((offer) => offer.id === id)) onAdd(prices)
+      else failed++
+    }
+    if (failed) throw Error(`${failed} model${failed === 1 ? "" : "s"} unavailable.`)
+  }
   async function restore() {
     const stored = localStorage.getItem(storageKey)
     if (!stored) throw Error("No saved selection on this device.")
@@ -110,7 +127,7 @@ export function CatalogPicker({
     }
     const wanted = new Set<string>(ids)
     // Only remove other rows after all requested additions succeed.
-    for (const id of wanted) if (!selected.has(id)) onAdd(await loadPrices(id))
+    await addMissing(wanted)
     for (const o of offers) if (!wanted.has(o.id)) onRemove(o.id)
     setMessage("Selection loaded.")
   }
@@ -227,11 +244,7 @@ export function CatalogPicker({
                 size="sm"
                 variant="ghost"
                 disabled={busy || !visible.some((m) => !selected.has(m.id))}
-                onClick={() =>
-                  void act(async () => {
-                    for (const m of visible) if (!selected.has(m.id)) onAdd(await loadPrices(m.id))
-                  })
-                }
+                onClick={() => void act(() => addMissing(visible.map((m) => m.id)))}
               >
                 Select visible <Check />
               </Button>
