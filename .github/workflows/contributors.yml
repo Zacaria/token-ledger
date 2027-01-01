@@ -1,0 +1,64 @@
+name: Contributors
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: contributors
+jobs:
+  image:
+    # Forks do not need their own copy.
+    if: ${{ !github.event.repository.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # main only accepts pull requests, so the README shows an image stored on the contributors branch.
+      - name: Update the contributors image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          api="repos/$GITHUB_REPOSITORY"
+          if [ -z "$(gh api "$api/git/matching-refs/heads/contributors" --jq '.[] | select(.ref == "refs/heads/contributors") | .ref')" ]; then
+            gh api "$api/git/refs" -f ref=refs/heads/contributors -f sha="$GITHUB_SHA" --silent
+          fi
+          # Empty on the first run, when the image does not exist yet.
+          gh api "$api/contents?ref=contributors" --jq '.[] | select(.name == "contributors.svg") | .sha' > sha
+          if [ -s sha ]; then
+            gh api "$api/contents/contributors.svg?ref=contributors" -H "Accept: application/vnd.github.raw" > old.svg
+          else
+            : > old.svg
+          fi
+          # GitHub caches the contributors list for a few hours: recent commits add who just arrived.
+          gh api "$api/contributors?per_page=100" --paginate --jq '.[]' > people.json
+          gh api "$api/commits?per_page=100" --jq '.[].author | select(.login)' >> people.json
+          jq -rn --slurpfile people people.json '
+            reduce ($people[] | select(.type == "User")) as $p ([];
+              if any(.[]; .login == $p.login) then . else . + [$p] end)
+            | .[] | "\(.login) \(.avatar_url)&s=96"' > users
+          if cmp -s <(cut -d' ' -f1 users | sort) <(grep -o '<title>[^<]*' old.svg | cut -d'>' -f2 | sort); then
+            echo "Contributors already up to date."
+            exit
+          fi
+          n=0
+          while read -r login url; do
+            row=$((n / 14))
+            type=$(curl -fsSL --retry 3 -o avatar -w '%{content_type}' "$url")
+            printf '<svg x="%d" y="%d" width="48" height="48"><title>%s</title><image width="48" height="48" clip-path="circle(24px at 24px 24px)" href="data:%s;base64,%s"/></svg>\n' \
+              $((n % 14 * 56)) $((row * 56)) "$login" "$type" "$(base64 -w0 avatar)"
+            n=$((n + 1))
+          done < users > avatars
+          rows=$(((n + 13) / 14))
+          {
+            printf '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">\n' $(((n < 14 ? n : 14) * 56 - 8)) $((rows * 56 - 8))
+            cat avatars
+            echo '</svg>'
+          } > contributors.svg
+          jq -n --rawfile svg contributors.svg --rawfile sha sha '
+            {message: "docs: update contributors", branch: "contributors", content: ($svg | @base64)}
+            + if $sha == "" then {} else {sha: ($sha | rtrimstr("\n"))} end' > update.json
+          gh api -X PUT "$api/contents/contributors.svg" --input update.json --jq .commit.html_url
