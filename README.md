@@ -75,6 +75,6 @@ Every change goes through a pull request; `main` only accepts squash merges with
 
 ## Contributors
 
-[![Contributors](https://contrib.rocks/image?repo=Zacaria/token-ledger)](https://github.com/Zacaria/token-ledger/graphs/contributors)
+[![Contributors](https://raw.githubusercontent.com/Zacaria/token-ledger/contributors/contributors.svg)](https://github.com/Zacaria/token-ledger/graphs/contributors)
 
 <div align="center"><sub>Pricing data by <a href="https://inferindex.dev/api">InferIndex</a>.</sub></div>
